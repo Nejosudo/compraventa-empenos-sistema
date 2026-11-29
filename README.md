@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Compraventa Sistema
 
-## Getting Started
+Aplicación web multi-local para compraventa, empeños, financiamiento y ahorro
+programado. Reemplaza el sistema de escritorio anterior con Next.js + React +
+Supabase.
 
-First, run the development server:
+> **Documentación de diseño:** vive localmente en `Documentation/` (ignorada por
+> git, no se versiona). Empieza por `Documentation/README.md` y revisa
+> `Documentation/memoria.md` para las reglas permanentes del proyecto.
+
+## Estado
+
+**Fase actual:** F1 · Fundación (inicio).
+
+Ya está listo:
+
+- Next.js 16 (App Router) + React 19 + TypeScript estricto.
+- Tailwind CSS 4 + shadcn/ui (Radix) con los tokens de
+  `Documentation/04-diseno-ui-ux.md`.
+- Utilidades de Supabase para navegador, servidor y service role.
+- Proxy de sesión (`src/proxy.ts`) con renovación de tokens y protección de
+  rutas.
+- Login, recuperación y cambio de contraseña con Supabase Auth.
+- Shell de la aplicación: sidebar, topbar, menú por permisos y estados vacíos.
+- Página de estado del sistema con comprobaciones reales.
+- Vitest configurado con pruebas de dinero, fechas, redirecciones y esquemas.
+- **Fundación de datos F1** escrita en `.supabase_sql/`: locales, perfiles,
+  roles, RLS, auditoría particionada, consecutivos, idempotencia, RPC de
+  administración, hook de claims, bootstrap y seeds.
+- Tests pgTAP en `.supabase_sql/tests/`.
+
+Pendiente en F1: aplicar el esquema en un proyecto Supabase, verificar los
+tests SQL, storage, MFA y la UI de administración. El spec vive localmente en
+`Documentation/specs/001-fundacion-datos-f1` (ignorado por git).
+
+## Requisitos
+
+- Node.js 24+
+- pnpm 11+
+- Un proyecto de Supabase (para login y datos)
+
+## Puesta en marcha
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local
+# completa NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre <http://localhost:3000>. Sin variables de entorno, la pantalla de login
+muestra las instrucciones de configuración en lugar de fallar.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Variables de entorno
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable                               | Ámbito        | Uso                                   |
+| -------------------------------------- | ------------- | ------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Público       | URL del proyecto Supabase             |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Público       | Clave publicable (`sb_publishable_…`) |
+| `SUPABASE_SECRET_KEY`                  | Solo servidor | Jobs y tareas administrativas         |
+| `NEXT_PUBLIC_SITE_URL`                 | Público       | Enlaces de recuperación de contraseña |
+| `NEXT_PUBLIC_APP_NAME`                 | Público       | Nombre visible                        |
 
-## Learn More
+La clave secreta **nunca** lleva prefijo `NEXT_PUBLIC_`.
 
-To learn more about Next.js, take a look at the following resources:
+## Comandos
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Comando           | Qué hace               |
+| ----------------- | ---------------------- |
+| `pnpm dev`        | Servidor de desarrollo |
+| `pnpm build`      | Build de producción    |
+| `pnpm start`      | Servidor de producción |
+| `pnpm lint`       | ESLint                 |
+| `pnpm typecheck`  | TypeScript sin emitir  |
+| `pnpm test`       | Vitest (una corrida)   |
+| `pnpm test:watch` | Vitest en modo watch   |
+| `pnpm check`      | Lint + tipos + pruebas |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estructura
 
-## Deploy on Vercel
+```text
+src/
+├── app/                    # Rutas (auth), (app), auth/callback, api/salud
+├── components/
+│   ├── layout/             # shell, sidebar, topbar, navegación
+│   └── ui/                 # shadcn/ui
+├── features/
+│   ├── auth/               # acciones, esquemas y formularios
+│   └── foundation/         # estado real de la fundación
+├── lib/
+│   ├── supabase/           # client, server, admin, proxy
+│   ├── auth.ts             # verificación de sesión y claims
+│   ├── dates.ts            # America/Bogota
+│   ├── money.ts            # Decimal + COP
+│   └── errors.ts           # modelo de errores
+├── types/                  # dominio y tipos generados
+└── proxy.ts                # sesión y protección de rutas
+.supabase_sql/              # SQL local (ignorado por git)
+Documentation/              # requisitos, modelo, plan y memoria (local)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Reglas de capas: `features/*` no importa de otra feature; `lib/supabase/server.ts`,
+`lib/supabase/admin.ts` y `features/**/queries.ts` son `server-only`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Skills del agente
+
+Instaladas localmente en `.agents/skills/` y registradas en `skills-lock.json`.
+Ambas rutas están ignoradas por git: no se versionan.
+
+- `vercel-react-best-practices` — React/Next.js.
+- `supabase` — productos, auth, RLS, storage y CLI de Supabase.
+- `supabase-postgres-best-practices` — SQL, esquema, índices y RLS.
+- `find-skills` — descubrir e instalar skills nuevas.
+
+Consulta `Documentation/memoria.md` (local) para saber cuándo usar cada una y
+cuándo aplicar Spec-Driven Development.
