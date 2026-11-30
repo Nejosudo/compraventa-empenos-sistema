@@ -66,3 +66,9 @@ export const anularCompraSchema = z.object({
   compra_id: uuidSchema,
   motivo: z.string().trim().min(1, "Obligatorio.").max(500),
 });
+
+export const verificarPagoCompraSchema = z.object({
+  compra_id: uuidSchema,
+  estado: z.enum(["verificado", "rechazado"]),
+  nota: optionalText(500),
+});

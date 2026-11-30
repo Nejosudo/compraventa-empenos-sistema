@@ -20,7 +20,10 @@ export type EntidadDocumento =
   | "cliente"
   | "articulo"
   | "compra"
-  | "venta";
+  | "venta"
+  | "pago_venta"
+  | "pago_compra"
+  | "pago_reserva";
 
 const ENTIDADES: EntidadDocumento[] = [
   "local",
@@ -28,6 +31,9 @@ const ENTIDADES: EntidadDocumento[] = [
   "articulo",
   "compra",
   "venta",
+  "pago_venta",
+  "pago_compra",
+  "pago_reserva",
 ];
 
 function bucketParaEntidad(entidad: EntidadDocumento): StorageBucket {
@@ -36,6 +42,19 @@ function bucketParaEntidad(entidad: EntidadDocumento): StorageBucket {
 
 function carpetaParaEntidad(entidad: EntidadDocumento): string {
   return entidad === "articulo" ? "articulos" : "documentos";
+}
+
+function puedeSubirArchivo(
+  rol: string | null,
+  entidad: EntidadDocumento,
+): boolean {
+  return (
+    rol === "administrador" ||
+    (rol === "colaborador" &&
+      (entidad === "pago_venta" ||
+        entidad === "pago_compra" ||
+        entidad === "pago_reserva"))
+  );
 }
 
 function esEntidadValida(value: string): value is EntidadDocumento {
@@ -69,8 +88,11 @@ export async function createUploadTargetAction(input: {
     return { ok: false, message: "Tipo de documento no válido." };
   }
 
-  if (rol !== "administrador") {
-    return { ok: false, message: "Solo el administrador sube archivos." };
+  if (!puedeSubirArchivo(rol, entidadTipo)) {
+    return {
+      ok: false,
+      message: "No tienes permiso para subir este archivo.",
+    };
   }
 
   const entidadId = input.entidadId ?? localId;
@@ -151,8 +173,11 @@ export async function confirmDocumentAction(input: {
     return { ok: false, message: "Tipo de documento no válido." };
   }
 
-  if (rol !== "administrador") {
-    return { ok: false, message: "Solo el administrador sube archivos." };
+  if (!puedeSubirArchivo(rol, entidadTipo)) {
+    return {
+      ok: false,
+      message: "No tienes permiso para subir este archivo.",
+    };
   }
 
   const entidadId = input.entidadId ?? localId;
@@ -192,6 +217,33 @@ export async function confirmDocumentAction(input: {
       entidadExiste = (
         await supabaseCheck
           .from("compras")
+          .select("id")
+          .eq("id", entidadId)
+          .eq("local_id", localId)
+          .maybeSingle()
+      ).data;
+    } else if (entidadTipo === "pago_venta") {
+      entidadExiste = (
+        await supabaseCheck
+          .from("venta_pagos")
+          .select("id")
+          .eq("id", entidadId)
+          .eq("local_id", localId)
+          .maybeSingle()
+      ).data;
+    } else if (entidadTipo === "pago_compra") {
+      entidadExiste = (
+        await supabaseCheck
+          .from("compras")
+          .select("id")
+          .eq("id", entidadId)
+          .eq("local_id", localId)
+          .maybeSingle()
+      ).data;
+    } else if (entidadTipo === "pago_reserva") {
+      entidadExiste = (
+        await supabaseCheck
+          .from("reservas")
           .select("id")
           .eq("id", entidadId)
           .eq("local_id", localId)
@@ -246,28 +298,76 @@ export async function confirmDocumentAction(input: {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("fn_registrar_documento", {
-    p_local_id: localId,
-    p_entidad_tipo: entidadTipo,
-    p_entidad_id: entidadId,
-    p_nombre: safeFileName(input.nombre || "documento"),
-    p_storage_path: input.path,
-    p_mime: validated.mime,
-    p_tamano: validated.size,
-    p_hash_sha256: validated.hashSha256,
-    p_es_sensible: entidadTipo !== "articulo",
-  });
+  const { data: documentoId, error } = await supabase.rpc(
+    "fn_registrar_documento",
+    {
+      p_local_id: localId,
+      p_entidad_tipo: entidadTipo,
+      p_entidad_id: entidadId,
+      p_nombre: safeFileName(input.nombre || "documento"),
+      p_storage_path: input.path,
+      p_mime: validated.mime,
+      p_tamano: validated.size,
+      p_hash_sha256: validated.hashSha256,
+      p_es_sensible: entidadTipo !== "articulo",
+    },
+  );
 
-  if (error) {
+  if (error || !documentoId) {
     await admin.storage.from(bucket).remove([input.path]);
 
     return {
       ok: false,
       message:
-        error.code === "42501"
+        error?.code === "42501"
           ? "No tienes permiso para registrar el documento."
           : "No se pudo registrar el documento.",
     };
+  }
+
+  if (entidadTipo === "pago_venta") {
+    const { error: linkError } = await supabase.rpc(
+      "fn_adjuntar_comprobante_venta",
+      { p_pago_id: entidadId, p_documento_id: documentoId },
+    );
+
+    if (linkError) {
+      await admin.storage.from(bucket).remove([input.path]);
+      return {
+        ok: false,
+        message: "No se pudo vincular el comprobante al pago.",
+      };
+    }
+  }
+
+  if (entidadTipo === "pago_compra") {
+    const { error: linkError } = await supabase.rpc(
+      "fn_adjuntar_comprobante_compra",
+      { p_compra_id: entidadId, p_documento_id: documentoId },
+    );
+
+    if (linkError) {
+      await admin.storage.from(bucket).remove([input.path]);
+      return {
+        ok: false,
+        message: "No se pudo vincular el comprobante a la compra.",
+      };
+    }
+  }
+
+  if (entidadTipo === "pago_reserva") {
+    const { error: linkError } = await supabase.rpc(
+      "fn_adjuntar_comprobante_reserva",
+      { p_reserva_id: entidadId, p_documento_id: documentoId },
+    );
+
+    if (linkError) {
+      await admin.storage.from(bucket).remove([input.path]);
+      return {
+        ok: false,
+        message: "No se pudo vincular el comprobante a la reserva.",
+      };
+    }
   }
 
   if (entidadTipo === "articulo") {
@@ -278,6 +378,15 @@ export async function confirmDocumentAction(input: {
     revalidatePath(`/compras/${entidadId}`);
   } else if (entidadTipo === "venta") {
     revalidatePath(`/ventas/${entidadId}`);
+  } else if (entidadTipo === "pago_venta") {
+    revalidatePath("/ventas");
+    revalidatePath("/caja");
+  } else if (entidadTipo === "pago_compra") {
+    revalidatePath("/compras");
+    revalidatePath("/caja");
+  } else if (entidadTipo === "pago_reserva") {
+    revalidatePath("/reservas");
+    revalidatePath("/caja");
   } else {
     revalidatePath("/configuracion");
   }

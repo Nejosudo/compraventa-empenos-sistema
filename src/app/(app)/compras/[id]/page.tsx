@@ -13,6 +13,7 @@ import {
   AnularCompraForm,
   InversionForm,
 } from "@/features/compras/components/compra-actions";
+import { VerificarPagoCompraForm } from "@/features/compras/components/verificar-pago-form";
 import { getCompraDetalle } from "@/features/compras/queries";
 import { DocumentDownloadButton } from "@/features/storage/components/document-download-button";
 import { DocumentUpload } from "@/features/storage/components/document-upload";
@@ -162,6 +163,77 @@ export default async function CompraPage({
           </CardContent>
         </Card>
       </div>
+
+      <Card className="ring-border">
+        <CardHeader>
+          <CardTitle>Pago y comprobante</CardTitle>
+          <CardDescription>
+            Los pagos no efectivos se verifican con comprobante o con una nota
+            del administrador.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p>
+              <span className="text-text-muted">Método: </span>
+              <span className="capitalize">{compra.metodo_pago}</span>
+            </p>
+            <span
+              className={`rounded-full border px-2 py-0.5 text-xs ${
+                compra.estado_verificacion === "verificado"
+                  ? "border-success-border bg-success-surface text-success"
+                  : compra.estado_verificacion === "rechazado"
+                    ? "border-danger-border bg-danger-surface text-danger"
+                    : compra.estado_verificacion === "pendiente"
+                      ? "border-warning-border bg-warning-surface text-warning"
+                      : "border-border bg-surface-2 text-text-muted"
+              }`}
+            >
+              {compra.estado_verificacion}
+            </span>
+          </div>
+
+          {compra.nota_verificacion ? (
+            <p className="text-text-muted text-xs">
+              Nota de verificación: {compra.nota_verificacion}
+            </p>
+          ) : null}
+
+          {compra.comprobante_documento_id ? (
+            <div className="flex items-center gap-2">
+              <span className="text-text-muted text-xs">
+                Comprobante adjunto
+              </span>
+              <DocumentDownloadButton
+                documentoId={compra.comprobante_documento_id}
+              />
+            </div>
+          ) : null}
+
+          {compra.metodo_pago !== "efectivo" && !compra.anulado ? (
+            <details className="text-xs">
+              <summary className="text-info cursor-pointer">
+                {compra.comprobante_documento_id
+                  ? "Reemplazar comprobante"
+                  : "Adjuntar comprobante"}
+              </summary>
+              <div className="mt-2">
+                <DocumentUpload
+                  entidadTipo="pago_compra"
+                  entidadId={compra.id}
+                  titulo="comprobante"
+                />
+              </div>
+            </details>
+          ) : null}
+
+          {esAdmin &&
+          compra.metodo_pago !== "efectivo" &&
+          !compra.anulado ? (
+            <VerificarPagoCompraForm compraId={compra.id} />
+          ) : null}
+        </CardContent>
+      </Card>
 
       {esAdmin ? (
         <Card className="ring-border">

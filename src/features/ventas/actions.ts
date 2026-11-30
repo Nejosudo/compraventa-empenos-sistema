@@ -11,6 +11,7 @@ import {
   entregaSchema,
   rentabilidadSchema,
   ventaSchema,
+  verificarPagoVentaSchema,
 } from "./schemas";
 
 function mensajeRpc(error: { code?: string; message?: string }): string {
@@ -35,6 +36,37 @@ async function requireVentasAccess() {
 export type RentabilidadResult =
   | { ok: true; data: Record<string, unknown> }
   | { ok: false; message: string };
+
+export type SaldoFavorOpcion = {
+  id: string;
+  monto: number;
+  metodo_pago: string;
+  created_at: string;
+};
+
+export async function obtenerSaldosFavorAction(
+  clienteId: string,
+): Promise<{ ok: true; saldos: SaldoFavorOpcion[] } | { ok: false; message: string }> {
+  await requireVentasAccess();
+
+  if (!clienteId || !/^[0-9a-fA-F-]{36}$/.test(clienteId)) {
+    return { ok: true, saldos: [] };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("saldos_favor")
+    .select("id, monto, metodo_pago, created_at")
+    .eq("cliente_id", clienteId)
+    .eq("estado", "disponible")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    return { ok: false, message: "No se pudieron consultar los saldos a favor." };
+  }
+
+  return { ok: true, saldos: data ?? [] };
+}
 
 export async function validarRentabilidadAction(input: {
   articuloId: string;
@@ -87,6 +119,7 @@ export async function createVentaAction(
     autorizacion_motivo: formData.get("autorizacion_motivo"),
     observaciones: formData.get("observaciones"),
     idempotency_key: formData.get("idempotency_key"),
+    saldo_favor_id: formData.get("saldo_favor_id"),
   });
 
   if (!parsed.success) {
@@ -111,6 +144,7 @@ export async function createVentaAction(
     p_autorizacion_motivo: parsed.data.autorizacion_motivo,
     p_observaciones: parsed.data.observaciones,
     p_idempotency_key: parsed.data.idempotency_key,
+    p_saldo_favor_id: parsed.data.saldo_favor_id,
   });
 
   if (error || !ventaId) {
@@ -167,6 +201,48 @@ export async function registrarEntregaAction(
   revalidatePath("/auditoria");
 
   return { status: "success", message: "Entrega registrada." };
+}
+
+export async function verificarPagoVentaAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const ctx = await requireProfile();
+
+  if (ctx.app.rol !== "administrador") {
+    return { status: "error", message: "Solo el administrador verifica pagos." };
+  }
+
+  const parsed = verificarPagoVentaSchema.safeParse({
+    pago_id: formData.get("pago_id"),
+    estado: formData.get("estado"),
+    nota: formData.get("nota"),
+  });
+
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Revisa la verificación.",
+      fields: fieldErrors(parsed.error),
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fn_verificar_pago_venta", {
+    p_pago_id: parsed.data.pago_id,
+    p_estado: parsed.data.estado,
+    p_nota: parsed.data.nota,
+  });
+
+  if (error) {
+    return { status: "error", message: mensajeRpc(error) };
+  }
+
+  revalidatePath("/ventas");
+  revalidatePath("/caja");
+  revalidatePath("/auditoria");
+
+  return { status: "success", message: "Pago verificado." };
 }
 
 export async function anularVentaAction(

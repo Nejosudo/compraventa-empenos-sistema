@@ -13,6 +13,7 @@ import {
   AnularVentaForm,
   EntregaForm,
 } from "@/features/ventas/components/venta-actions";
+import { VerificarPagoVentaForm } from "@/features/ventas/components/verificar-pago-form";
 import { getVentaDetalle } from "@/features/ventas/queries";
 import { DocumentDownloadButton } from "@/features/storage/components/document-download-button";
 import { DocumentUpload } from "@/features/storage/components/document-upload";
@@ -55,6 +56,12 @@ export default async function VentaPage({
   const anulada = venta.estado === "anulada";
   const pendienteEntrega =
     venta.estado_entrega === "pendiente" && !anulada;
+  const pagosPendientes = pagos.some(
+    (pago) =>
+      !pago.anulado &&
+      (pago.estado_verificacion === "pendiente" ||
+        pago.estado_verificacion === "rechazado"),
+  );
 
   const costo =
     "costo_total_snapshot" in venta
@@ -159,16 +166,75 @@ export default async function VentaPage({
             {pagos.map((pago) => (
               <div
                 key={pago.id}
-                className={`border-border flex flex-wrap items-center justify-between gap-2 border-b py-2 last:border-b-0 ${pago.anulado ? "opacity-50" : ""}`}
+                className={`border-border space-y-2 border-b py-3 last:border-b-0 ${pago.anulado ? "opacity-50" : ""}`}
               >
-                <div>
-                  <p className="font-medium">{pago.metodo_pago}</p>
-                  <p className="text-text-muted text-xs">
-                    {pago.referencia ?? "Sin referencia"} ·{" "}
-                    {formatBusinessDate(pago.fecha_efectiva)}
-                  </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-medium capitalize">
+                      {pago.metodo_pago}
+                    </p>
+                    <p className="text-text-muted text-xs">
+                      {pago.referencia ?? "Sin referencia"} ·{" "}
+                      {formatBusinessDate(pago.fecha_efectiva)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="money">{formatCOP(pago.monto)}</span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-xs ${
+                        pago.estado_verificacion === "verificado"
+                          ? "border-success-border bg-success-surface text-success"
+                          : pago.estado_verificacion === "rechazado"
+                            ? "border-danger-border bg-danger-surface text-danger"
+                            : pago.estado_verificacion === "pendiente"
+                              ? "border-warning-border bg-warning-surface text-warning"
+                              : "border-border bg-surface-2 text-text-muted"
+                      }`}
+                    >
+                      {pago.estado_verificacion}
+                    </span>
+                  </div>
                 </div>
-                <span className="money">{formatCOP(pago.monto)}</span>
+
+                {pago.nota_verificacion ? (
+                  <p className="text-text-muted text-xs">
+                    Nota de verificación: {pago.nota_verificacion}
+                  </p>
+                ) : null}
+
+                {pago.comprobante_documento_id ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-text-muted text-xs">
+                      Comprobante adjunto
+                    </span>
+                    <DocumentDownloadButton
+                      documentoId={pago.comprobante_documento_id}
+                    />
+                  </div>
+                ) : null}
+
+                {!pago.anulado && pago.metodo_pago !== "efectivo" ? (
+                  <details className="text-xs">
+                    <summary className="text-info cursor-pointer">
+                      {pago.comprobante_documento_id
+                        ? "Reemplazar comprobante"
+                        : "Adjuntar comprobante"}
+                    </summary>
+                    <div className="mt-2">
+                      <DocumentUpload
+                        entidadTipo="pago_venta"
+                        entidadId={pago.id}
+                        titulo="comprobante"
+                      />
+                    </div>
+                  </details>
+                ) : null}
+
+                {esAdmin &&
+                !pago.anulado &&
+                pago.metodo_pago !== "efectivo" ? (
+                  <VerificarPagoVentaForm pagoId={pago.id} />
+                ) : null}
               </div>
             ))}
           </CardContent>
@@ -211,7 +277,14 @@ export default async function VentaPage({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <EntregaForm ventaId={venta.id} />
+            {pagosPendientes ? (
+              <div className="border-warning-border bg-warning-surface rounded-xl border p-3 text-sm text-warning">
+                Hay pagos no efectivos pendientes o rechazados. La entrega se
+                habilita cuando el administrador los verifique.
+              </div>
+            ) : (
+              <EntregaForm ventaId={venta.id} />
+            )}
           </CardContent>
         </Card>
       ) : null}

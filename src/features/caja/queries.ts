@@ -76,6 +76,20 @@ export async function getTiposGasto() {
   return data ?? [];
 }
 
+export async function getPagosPendientesVerificacion() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("vw_pagos_verificacion")
+    .select(
+      "id, origen, numero, monto, metodo_pago, estado_verificacion, nota_verificacion, created_at",
+    )
+    .in("estado_verificacion", ["pendiente", "rechazado"])
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  return data ?? [];
+}
+
 export async function getGastos(limit = 40) {
   const supabase = await createClient();
   const { data, error } = await supabase

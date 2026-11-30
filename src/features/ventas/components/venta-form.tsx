@@ -9,7 +9,9 @@ import { Label } from "@/components/ui/label";
 import type { ClienteOpcion } from "@/features/compras/queries";
 import {
   createVentaAction,
+  obtenerSaldosFavorAction,
   validarRentabilidadAction,
+  type SaldoFavorOpcion,
 } from "@/features/ventas/actions";
 import type { ArticuloVendible } from "@/features/ventas/queries";
 import { initialActionState } from "@/lib/action-state";
@@ -55,10 +57,17 @@ export function VentaForm({
   const [errorRentabilidad, setErrorRentabilidad] = useState<string | null>(
     null,
   );
+  const [saldosFavor, setSaldosFavor] = useState<SaldoFavorOpcion[]>([]);
+  const [saldoFavorId, setSaldoFavorId] = useState("");
 
   const total =
     Math.max(0, Number(precio || 0) - Number(descuento || 0)) +
     Number(impuestos || 0);
+  const saldoSeleccionado = saldosFavor.find(
+    (saldo) => saldo.id === saldoFavorId,
+  );
+  const saldoMonto = Number(saldoSeleccionado?.monto ?? 0);
+  const restante = Math.max(0, total - saldoMonto);
   const sumaPagos = pagos.reduce(
     (totalPago, pago) => totalPago + Number(pago.monto || 0),
     0,
@@ -104,6 +113,7 @@ export function VentaForm({
     <form action={formAction} className="space-y-6" noValidate>
       <input type="hidden" name="idempotency_key" value={idempotencyKey} />
       <input type="hidden" name="pagos" value={JSON.stringify(pagos)} />
+      <input type="hidden" name="saldo_favor_id" value={saldoFavorId} />
 
       {state.status === "error" && state.message ? (
         <Alert
@@ -124,6 +134,14 @@ export function VentaForm({
               id="venta_cliente"
               name="cliente_id"
               required
+              onChange={async (event) => {
+                const clienteId = event.target.value;
+                setSaldoFavorId("");
+                setSaldosFavor([]);
+                if (!clienteId) return;
+                const result = await obtenerSaldosFavorAction(clienteId);
+                if (result.ok) setSaldosFavor(result.saldos);
+              }}
               className="border-input h-10 w-full rounded-lg border bg-transparent px-2.5 text-sm"
             >
               <option value="">Selecciona un cliente</option>
@@ -141,6 +159,35 @@ export function VentaForm({
               })}
             </select>
           </div>
+          {saldosFavor.length > 0 ? (
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="venta_saldo_favor">Saldo a favor</Label>
+              <select
+                id="venta_saldo_favor"
+                value={saldoFavorId}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setSaldoFavorId(value);
+                  const saldo = saldosFavor.find((item) => item.id === value);
+                  const nuevoRestante = Math.max(
+                    0,
+                    total - Number(saldo?.monto ?? 0),
+                  );
+                  setPagos([
+                    { ...PAGO_INICIAL, monto: String(nuevoRestante) },
+                  ]);
+                }}
+                className="border-input h-10 w-full rounded-lg border bg-transparent px-2.5 text-sm"
+              >
+                <option value="">No aplicar saldo</option>
+                {saldosFavor.map((saldo) => (
+                  <option key={saldo.id} value={saldo.id}>
+                    {formatCOP(saldo.monto)} · {saldo.metodo_pago}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <div className="space-y-2">
             <Label htmlFor="venta_articulo">Artículo disponible</Label>
             <select
@@ -335,9 +382,12 @@ export function VentaForm({
                 : "text-danger text-xs"
             }
           >
-            Total {formatCOP(total)} · Pagos {formatCOP(sumaPagos)}
-            {Math.abs(sumaPagos - total) >= 0.01
-              ? " · La suma debe igualar el total."
+            Total {formatCOP(total)}
+            {saldoMonto > 0 ? ` · Saldo a favor ${formatCOP(saldoMonto)}` : ""}
+            {" · "}A pagar {formatCOP(restante)} · Pagos{" "}
+            {formatCOP(sumaPagos)}
+            {Math.abs(sumaPagos - restante) >= 0.01
+              ? " · La suma debe igualar el saldo a pagar."
               : ""}
           </p>
         </div>

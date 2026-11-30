@@ -55,6 +55,7 @@ export const ventaSchema = z.object({
   autorizacion_motivo: optionalText(500),
   observaciones: optionalText(500),
   idempotency_key: optionalText(200),
+  saldo_favor_id: z.preprocess(emptyToUndefined, uuidSchema.optional()),
 });
 
 export const entregaSchema = z.object({
@@ -77,4 +78,10 @@ export const rentabilidadSchema = z.object({
     emptyToUndefined,
     z.coerce.number().min(0).default(0),
   ),
+});
+
+export const verificarPagoVentaSchema = z.object({
+  pago_id: uuidSchema,
+  estado: z.enum(["verificado", "rechazado"]),
+  nota: optionalText(500),
 });

@@ -11,6 +11,7 @@ import {
   compraExistenteSchema,
   compraSchema,
   inversionSchema,
+  verificarPagoCompraSchema,
 } from "./schemas";
 
 function mensajeRpc(error: { code?: string; message?: string }): string {
@@ -260,6 +261,48 @@ export async function addInversionAction(
   revalidatePath("/auditoria");
 
   return { status: "success", message: "Inversión registrada." };
+}
+
+export async function verificarPagoCompraAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const ctx = await requireProfile();
+
+  if (ctx.app.rol !== "administrador") {
+    return { status: "error", message: "Solo el administrador verifica pagos." };
+  }
+
+  const parsed = verificarPagoCompraSchema.safeParse({
+    compra_id: formData.get("compra_id"),
+    estado: formData.get("estado"),
+    nota: formData.get("nota"),
+  });
+
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Revisa la verificación.",
+      fields: fieldErrors(parsed.error),
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("fn_verificar_pago_compra", {
+    p_compra_id: parsed.data.compra_id,
+    p_estado: parsed.data.estado,
+    p_nota: parsed.data.nota,
+  });
+
+  if (error) {
+    return { status: "error", message: mensajeRpc(error) };
+  }
+
+  revalidatePath("/compras");
+  revalidatePath("/caja");
+  revalidatePath("/auditoria");
+
+  return { status: "success", message: "Pago verificado." };
 }
 
 export async function anularCompraAction(

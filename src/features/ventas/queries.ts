@@ -231,7 +231,7 @@ export async function getVentaDetalle(id: string) {
   const pagosResult = await supabase
     .from("venta_pagos")
     .select(
-      "id, monto, metodo_pago, referencia, fecha_efectiva, anulado, created_at",
+      "id, monto, metodo_pago, referencia, fecha_efectiva, anulado, created_at, comprobante_documento_id, estado_verificacion, verificado_por, verificado_en, nota_verificacion",
     )
     .eq("venta_id", id)
     .order("created_at", { ascending: true });

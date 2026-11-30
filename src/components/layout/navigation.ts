@@ -1,5 +1,6 @@
 import {
   Boxes,
+  CalendarClock,
   ClipboardList,
   LayoutDashboard,
   ReceiptText,
@@ -63,6 +64,12 @@ export const navigation: NavGroup[] = [
         href: "/inventario",
         label: "Inventario",
         icon: Boxes,
+        roles: ["administrador", "colaborador"],
+      },
+      {
+        href: "/reservas",
+        label: "Reservas",
+        icon: CalendarClock,
         roles: ["administrador", "colaborador"],
       },
       {

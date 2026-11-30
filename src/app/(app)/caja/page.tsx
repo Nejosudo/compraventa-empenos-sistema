@@ -17,6 +17,7 @@ import {
   getCajaActual,
   getHistorialCaja,
   getMovimientosCaja,
+  getPagosPendientesVerificacion,
   getUltimoCierreCaja,
 } from "@/features/caja/queries";
 import { requireProfile } from "@/lib/auth/guards";
@@ -40,12 +41,14 @@ export default async function CajaPage() {
   }
 
   const esAdmin = ctx.app.rol === "administrador";
-  const [caja, { movimientos }, historial, ultimoCierre] = await Promise.all([
-    getCajaActual(),
-    getMovimientosCaja(),
-    getHistorialCaja(),
-    getUltimoCierreCaja(),
-  ]);
+  const [caja, { movimientos }, historial, ultimoCierre, pagosPendientes] =
+    await Promise.all([
+      getCajaActual(),
+      getMovimientosCaja(),
+      getHistorialCaja(),
+      getUltimoCierreCaja(),
+      getPagosPendientesVerificacion(),
+    ]);
 
   return (
     <div className="space-y-6">
@@ -129,6 +132,35 @@ export default async function CajaPage() {
           </Card>
         </>
       )}
+
+      {pagosPendientes.length > 0 ? (
+        <Card className="ring-card border-warning-border">
+          <CardHeader>
+            <CardTitle>Pagos por verificar</CardTitle>
+            <CardDescription>
+              Transferencias y otros pagos no efectivos pendientes o rechazados.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            {pagosPendientes.map((pago) => (
+              <div
+                key={`${pago.origen}-${pago.id}`}
+                className="border-border flex flex-wrap items-center justify-between gap-2 border-b py-2 last:border-b-0"
+              >
+                <div>
+                  <p className="font-medium">
+                    {pago.origen} {pago.numero}
+                  </p>
+                  <p className="text-text-muted text-xs capitalize">
+                    {pago.metodo_pago} · {pago.estado_verificacion}
+                  </p>
+                </div>
+                <span className="money">{formatCOP(pago.monto ?? 0)}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card className="ring-border">
         <CardHeader>

@@ -1436,11 +1436,13 @@ export type Database = {
           anulado_por: string | null;
           articulo_id: string;
           cliente_id: string;
+          comprobante_documento_id: string | null;
           con_traspaso: boolean;
           costo_traspaso: number;
           created_at: string;
           created_by: string | null;
           estado: Database["public"]["Enums"]["estado_compra"];
+          estado_verificacion: Database["public"]["Enums"]["estado_verificacion_pago"];
           fecha_efectiva: string;
           id: string;
           idempotency_key: string | null;
@@ -1448,11 +1450,14 @@ export type Database = {
           metodo_pago: Database["public"]["Enums"]["metodo_pago"];
           motivo_anulacion: string | null;
           nota_traspaso: string | null;
+          nota_verificacion: string | null;
           numero: string;
           observaciones: string | null;
           precio_compra: number;
           referencia: string | null;
           soporte_documento_id: string | null;
+          verificado_en: string | null;
+          verificado_por: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -1461,11 +1466,13 @@ export type Database = {
           anulado_por?: string | null;
           articulo_id: string;
           cliente_id: string;
+          comprobante_documento_id?: string | null;
           con_traspaso?: boolean;
           costo_traspaso?: number;
           created_at?: string;
           created_by?: string | null;
           estado?: Database["public"]["Enums"]["estado_compra"];
+          estado_verificacion?: Database["public"]["Enums"]["estado_verificacion_pago"];
           fecha_efectiva?: string;
           id?: string;
           idempotency_key?: string | null;
@@ -1473,11 +1480,14 @@ export type Database = {
           metodo_pago: Database["public"]["Enums"]["metodo_pago"];
           motivo_anulacion?: string | null;
           nota_traspaso?: string | null;
+          nota_verificacion?: string | null;
           numero: string;
           observaciones?: string | null;
           precio_compra: number;
           referencia?: string | null;
           soporte_documento_id?: string | null;
+          verificado_en?: string | null;
+          verificado_por?: string | null;
         };
         Update: {
           anulado?: boolean;
@@ -1485,11 +1495,13 @@ export type Database = {
           anulado_por?: string | null;
           articulo_id?: string;
           cliente_id?: string;
+          comprobante_documento_id?: string | null;
           con_traspaso?: boolean;
           costo_traspaso?: number;
           created_at?: string;
           created_by?: string | null;
           estado?: Database["public"]["Enums"]["estado_compra"];
+          estado_verificacion?: Database["public"]["Enums"]["estado_verificacion_pago"];
           fecha_efectiva?: string;
           id?: string;
           idempotency_key?: string | null;
@@ -1497,11 +1509,14 @@ export type Database = {
           metodo_pago?: Database["public"]["Enums"]["metodo_pago"];
           motivo_anulacion?: string | null;
           nota_traspaso?: string | null;
+          nota_verificacion?: string | null;
           numero?: string;
           observaciones?: string | null;
           precio_compra?: number;
           referencia?: string | null;
           soporte_documento_id?: string | null;
+          verificado_en?: string | null;
+          verificado_por?: string | null;
         };
         Relationships: [
           {
@@ -1554,6 +1569,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "compras_comprobante_documento_id_fkey";
+            columns: ["comprobante_documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "compras_created_by_fkey";
             columns: ["created_by"];
             isOneToOne: false;
@@ -1572,6 +1594,13 @@ export type Database = {
             columns: ["soporte_documento_id"];
             isOneToOne: false;
             referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "compras_verificado_por_fkey";
+            columns: ["verificado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
             referencedColumns: ["id"];
           },
         ];
@@ -2506,6 +2535,305 @@ export type Database = {
           },
         ];
       };
+      reservas: {
+        Row: {
+          articulo_id: string;
+          caja_movimiento_id: string | null;
+          cancelada_en: string | null;
+          cancelada_por: string | null;
+          cliente_id: string;
+          comprobante_documento_id: string | null;
+          condiciones: string | null;
+          created_at: string;
+          created_by: string | null;
+          estado: Database["public"]["Enums"]["estado_reserva"];
+          estado_verificacion: Database["public"]["Enums"]["estado_verificacion_pago"];
+          fecha_limite: string;
+          fecha_reserva: string;
+          id: string;
+          idempotency_key: string | null;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto_abono: number;
+          motivo_cancelacion: string | null;
+          nota_verificacion: string | null;
+          resultado_abono:
+            Database["public"]["Enums"]["resultado_abono_reserva"] | null;
+          updated_at: string;
+          venta_id: string | null;
+          verificado_en: string | null;
+          verificado_por: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          articulo_id: string;
+          caja_movimiento_id?: string | null;
+          cancelada_en?: string | null;
+          cancelada_por?: string | null;
+          cliente_id: string;
+          comprobante_documento_id?: string | null;
+          condiciones?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          estado?: Database["public"]["Enums"]["estado_reserva"];
+          estado_verificacion?: Database["public"]["Enums"]["estado_verificacion_pago"];
+          fecha_limite: string;
+          fecha_reserva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto_abono: number;
+          motivo_cancelacion?: string | null;
+          nota_verificacion?: string | null;
+          resultado_abono?:
+            Database["public"]["Enums"]["resultado_abono_reserva"] | null;
+          updated_at?: string;
+          venta_id?: string | null;
+          verificado_en?: string | null;
+          verificado_por?: string | null;
+        };
+        Update: {
+          articulo_id?: string;
+          caja_movimiento_id?: string | null;
+          cancelada_en?: string | null;
+          cancelada_por?: string | null;
+          cliente_id?: string;
+          comprobante_documento_id?: string | null;
+          condiciones?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          estado?: Database["public"]["Enums"]["estado_reserva"];
+          estado_verificacion?: Database["public"]["Enums"]["estado_verificacion_pago"];
+          fecha_limite?: string;
+          fecha_reserva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id?: string;
+          metodo_pago?: Database["public"]["Enums"]["metodo_pago"];
+          monto_abono?: number;
+          motivo_cancelacion?: string | null;
+          nota_verificacion?: string | null;
+          resultado_abono?:
+            Database["public"]["Enums"]["resultado_abono_reserva"] | null;
+          updated_at?: string;
+          venta_id?: string | null;
+          verificado_en?: string | null;
+          verificado_por?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reservas_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "articulos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_vendibles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_caja_movimiento_id_fkey";
+            columns: ["caja_movimiento_id"];
+            isOneToOne: false;
+            referencedRelation: "caja_movimientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_cancelada_por_fkey";
+            columns: ["cancelada_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "clientes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_clientes_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_comprobante_documento_id_fkey";
+            columns: ["comprobante_documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "ventas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_ventas_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reservas_verificado_por_fkey";
+            columns: ["verificado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      saldos_favor: {
+        Row: {
+          aplicado_en: string | null;
+          caja_movimiento_id: string | null;
+          cliente_id: string;
+          comprobante_documento_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          estado: string;
+          estado_verificacion: Database["public"]["Enums"]["estado_verificacion_pago"];
+          id: string;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto: number;
+          origen_id: string | null;
+          origen_tipo: string;
+          venta_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          aplicado_en?: string | null;
+          caja_movimiento_id?: string | null;
+          cliente_id: string;
+          comprobante_documento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          estado?: string;
+          estado_verificacion?: Database["public"]["Enums"]["estado_verificacion_pago"];
+          id?: string;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto: number;
+          origen_id?: string | null;
+          origen_tipo?: string;
+          venta_id?: string | null;
+        };
+        Update: {
+          aplicado_en?: string | null;
+          caja_movimiento_id?: string | null;
+          cliente_id?: string;
+          comprobante_documento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          estado?: string;
+          estado_verificacion?: Database["public"]["Enums"]["estado_verificacion_pago"];
+          id?: string;
+          local_id?: string;
+          metodo_pago?: Database["public"]["Enums"]["metodo_pago"];
+          monto?: number;
+          origen_id?: string | null;
+          origen_tipo?: string;
+          venta_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "saldos_favor_caja_movimiento_id_fkey";
+            columns: ["caja_movimiento_id"];
+            isOneToOne: false;
+            referencedRelation: "caja_movimientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saldos_favor_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "clientes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saldos_favor_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_clientes_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saldos_favor_comprobante_documento_id_fkey";
+            columns: ["comprobante_documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saldos_favor_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saldos_favor_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saldos_favor_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "ventas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "saldos_favor_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_ventas_colaborador";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       tipos_gasto: {
         Row: {
           activo: boolean;
@@ -2651,16 +2979,21 @@ export type Database = {
           anulado_en: string | null;
           anulado_por: string | null;
           caja_movimiento_id: string | null;
+          comprobante_documento_id: string | null;
           created_at: string;
           created_by: string | null;
+          estado_verificacion: Database["public"]["Enums"]["estado_verificacion_pago"];
           fecha_efectiva: string;
           id: string;
           local_id: string;
           metodo_pago: Database["public"]["Enums"]["metodo_pago"];
           monto: number;
           motivo_anulacion: string | null;
+          nota_verificacion: string | null;
           referencia: string | null;
           venta_id: string;
+          verificado_en: string | null;
+          verificado_por: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -2668,32 +3001,42 @@ export type Database = {
           anulado_en?: string | null;
           anulado_por?: string | null;
           caja_movimiento_id?: string | null;
+          comprobante_documento_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          estado_verificacion?: Database["public"]["Enums"]["estado_verificacion_pago"];
           fecha_efectiva?: string;
           id?: string;
           local_id: string;
           metodo_pago: Database["public"]["Enums"]["metodo_pago"];
           monto: number;
           motivo_anulacion?: string | null;
+          nota_verificacion?: string | null;
           referencia?: string | null;
           venta_id: string;
+          verificado_en?: string | null;
+          verificado_por?: string | null;
         };
         Update: {
           anulado?: boolean;
           anulado_en?: string | null;
           anulado_por?: string | null;
           caja_movimiento_id?: string | null;
+          comprobante_documento_id?: string | null;
           created_at?: string;
           created_by?: string | null;
+          estado_verificacion?: Database["public"]["Enums"]["estado_verificacion_pago"];
           fecha_efectiva?: string;
           id?: string;
           local_id?: string;
           metodo_pago?: Database["public"]["Enums"]["metodo_pago"];
           monto?: number;
           motivo_anulacion?: string | null;
+          nota_verificacion?: string | null;
           referencia?: string | null;
           venta_id?: string;
+          verificado_en?: string | null;
+          verificado_por?: string | null;
         };
         Relationships: [
           {
@@ -2708,6 +3051,13 @@ export type Database = {
             columns: ["caja_movimiento_id"];
             isOneToOne: false;
             referencedRelation: "caja_movimientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "venta_pagos_comprobante_documento_id_fkey";
+            columns: ["comprobante_documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
             referencedColumns: ["id"];
           },
           {
@@ -2736,6 +3086,13 @@ export type Database = {
             columns: ["venta_id"];
             isOneToOne: false;
             referencedRelation: "vw_ventas_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "venta_pagos_verificado_por_fkey";
+            columns: ["verificado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
             referencedColumns: ["id"];
           },
         ];
@@ -3233,6 +3590,23 @@ export type Database = {
           },
         ];
       };
+      vw_pagos_verificacion: {
+        Row: {
+          comprobante_documento_id: string | null;
+          created_at: string | null;
+          estado_verificacion:
+            Database["public"]["Enums"]["estado_verificacion_pago"] | null;
+          id: string | null;
+          local_id: string | null;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"] | null;
+          monto: number | null;
+          nota_verificacion: string | null;
+          numero: string | null;
+          origen: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       vw_ventas_colaborador: {
         Row: {
           articulo_id: string;
@@ -3482,6 +3856,18 @@ export type Database = {
         };
         Returns: undefined;
       };
+      fn_adjuntar_comprobante_compra: {
+        Args: { p_compra_id: string; p_documento_id: string };
+        Returns: undefined;
+      };
+      fn_adjuntar_comprobante_reserva: {
+        Args: { p_documento_id: string; p_reserva_id: string };
+        Returns: undefined;
+      };
+      fn_adjuntar_comprobante_venta: {
+        Args: { p_documento_id: string; p_pago_id: string };
+        Returns: undefined;
+      };
       fn_agregar_contacto_cliente: {
         Args: {
           p_cliente_id: string;
@@ -3550,8 +3936,13 @@ export type Database = {
           p_articulo_id: string;
           p_descuento?: number;
           p_precio_venta: number;
+          p_reserva_id?: string;
         };
         Returns: Json;
+      };
+      fn_cancelar_reserva: {
+        Args: { p_motivo: string; p_reserva_id: string };
+        Returns: undefined;
       };
       fn_cerrar_caja: {
         Args: {
@@ -3563,6 +3954,14 @@ export type Database = {
       };
       fn_cerrar_checklist: {
         Args: { p_checklist_id: string; p_observaciones?: string };
+        Returns: undefined;
+      };
+      fn_cerrar_reserva: {
+        Args: {
+          p_estado: Database["public"]["Enums"]["estado_reserva"];
+          p_motivo: string;
+          p_reserva_id: string;
+        };
         Returns: undefined;
       };
       fn_configurar_consecutivo: {
@@ -3584,6 +3983,15 @@ export type Database = {
           p_observacion?: string;
         };
         Returns: undefined;
+      };
+      fn_convertir_reserva_venta: {
+        Args: {
+          p_idempotency_key?: string;
+          p_observaciones?: string;
+          p_pagos: Json;
+          p_reserva_id: string;
+        };
+        Returns: string;
       };
       fn_crear_articulo: {
         Args: {
@@ -3686,6 +4094,22 @@ export type Database = {
           p_user_id: string;
         };
         Returns: string;
+      };
+      fn_crear_reserva: {
+        Args: {
+          p_articulo_id: string;
+          p_cliente_id: string;
+          p_condiciones?: string;
+          p_fecha_limite: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_monto_abono: number;
+        };
+        Returns: string;
+      };
+      fn_extender_reserva: {
+        Args: { p_motivo: string; p_nueva_fecha: string; p_reserva_id: string };
+        Returns: undefined;
       };
       fn_marcar_mfa: {
         Args: { p_habilitado: boolean; p_perfil_id: string };
@@ -3831,6 +4255,8 @@ export type Database = {
           p_observaciones?: string;
           p_pagos: Json;
           p_precio_venta: number;
+          p_reserva_id?: string;
+          p_saldo_favor_id?: string;
         };
         Returns: string;
       };
@@ -3873,6 +4299,31 @@ export type Database = {
           p_precio_venta: number;
         };
         Returns: Json;
+      };
+      fn_vencer_reservas: { Args: Record<PropertyKey, never>; Returns: number };
+      fn_verificar_pago_compra: {
+        Args: {
+          p_compra_id: string;
+          p_estado: Database["public"]["Enums"]["estado_verificacion_pago"];
+          p_nota?: string;
+        };
+        Returns: undefined;
+      };
+      fn_verificar_pago_reserva: {
+        Args: {
+          p_estado: Database["public"]["Enums"]["estado_verificacion_pago"];
+          p_nota?: string;
+          p_reserva_id: string;
+        };
+        Returns: undefined;
+      };
+      fn_verificar_pago_venta: {
+        Args: {
+          p_estado: Database["public"]["Enums"]["estado_verificacion_pago"];
+          p_nota?: string;
+          p_pago_id: string;
+        };
+        Returns: undefined;
       };
       is_admin_local: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_auditor: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -3933,7 +4384,10 @@ export type Database = {
         | "ubicacion_distinta"
         | "danado";
       estado_local: "activo" | "suspendido" | "archivado";
+      estado_reserva: "activa" | "convertida" | "vencida" | "cancelada";
       estado_venta: "confirmada" | "pagada" | "anulada" | "devuelta";
+      estado_verificacion_pago:
+        "pendiente" | "verificado" | "rechazado" | "no_requiere";
       metodo_pago:
         | "efectivo"
         | "transferencia"
@@ -3942,6 +4396,7 @@ export type Database = {
         | "daviplata"
         | "otro";
       propiedad_articulo: "propio" | "garantia";
+      resultado_abono_reserva: "retenido" | "devuelto" | "acreditado";
       rol_usuario: "superadmin" | "administrador" | "colaborador" | "auditor";
       tipo_cliente:
         "comprador" | "vendedor" | "empenante" | "ahorrador" | "mixto";
@@ -4148,7 +4603,14 @@ export const Constants = {
         "danado",
       ],
       estado_local: ["activo", "suspendido", "archivado"],
+      estado_reserva: ["activa", "convertida", "vencida", "cancelada"],
       estado_venta: ["confirmada", "pagada", "anulada", "devuelta"],
+      estado_verificacion_pago: [
+        "pendiente",
+        "verificado",
+        "rechazado",
+        "no_requiere",
+      ],
       metodo_pago: [
         "efectivo",
         "transferencia",
@@ -4158,6 +4620,7 @@ export const Constants = {
         "otro",
       ],
       propiedad_articulo: ["propio", "garantia"],
+      resultado_abono_reserva: ["retenido", "devuelto", "acreditado"],
       rol_usuario: ["superadmin", "administrador", "colaborador", "auditor"],
       tipo_cliente: [
         "comprador",
