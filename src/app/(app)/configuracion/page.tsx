@@ -13,7 +13,12 @@ import {
   ParametroRow,
 } from "@/features/configuracion/components/config-forms";
 import { getConfiguracion } from "@/features/configuracion/queries";
+import { DocumentDownloadButton } from "@/features/storage/components/document-download-button";
+import { DocumentUpload } from "@/features/storage/components/document-upload";
+import { getDocumentos } from "@/features/storage/queries";
 import { requireAdminLocal } from "@/lib/auth/guards";
+import { formatDateTime } from "@/lib/dates";
+import { formatBytes } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Configuración" };
@@ -59,6 +64,7 @@ export default async function ConfiguracionPage() {
 
   const { local, parametros, consecutivos, error } =
     await getConfiguracion(localId);
+  const { documentos, error: documentosError } = await getDocumentos(localId);
 
   if (!local) {
     return (
@@ -90,6 +96,65 @@ export default async function ConfiguracionPage() {
         </CardHeader>
         <CardContent>
           <LocalSettingsForm local={local} />
+        </CardContent>
+      </Card>
+
+      <Card className="ring-border">
+        <CardHeader>
+          <CardTitle>Documentos del local</CardTitle>
+          <CardDescription>
+            RUT, cámara de comercio, logo u otros soportes. Archivos privados
+            con descarga firmada.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <DocumentUpload />
+
+          {documentosError ? (
+            <ErrorState description={documentosError} />
+          ) : documentos.length === 0 ? (
+            <p className="text-text-muted text-sm">
+              Aún no hay documentos cargados.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-border text-text-muted border-b text-left text-xs">
+                    <th className="pr-3 pb-2 font-medium">Documento</th>
+                    <th className="pr-3 pb-2 font-medium">Tipo</th>
+                    <th className="pr-3 pb-2 font-medium">Tamaño</th>
+                    <th className="pr-3 pb-2 font-medium">Fecha</th>
+                    <th className="pb-2 text-right font-medium">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {documentos.map((documento) => (
+                    <tr
+                      key={documento.id}
+                      className="border-border border-b last:border-b-0"
+                    >
+                      <td className="py-2 pr-3 font-medium">
+                        {documento.nombre}
+                      </td>
+                      <td className="text-text-secondary py-2 pr-3 text-xs">
+                        {documento.mime}
+                      </td>
+                      <td className="text-text-secondary py-2 pr-3 text-xs">
+                        {formatBytes(documento.tamano)}
+                      </td>
+                      <td className="text-text-secondary py-2 pr-3 text-xs">
+                        {formatDateTime(documento.created_at)}
+                      </td>
+                      <td className="py-2 text-right">
+                        <DocumentDownloadButton documentoId={documento.id} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -130,7 +195,9 @@ export default async function ConfiguracionPage() {
                           <tr className="border-border text-text-muted border-b text-left text-xs">
                             <th className="pr-3 pb-2 font-medium">Parámetro</th>
                             <th className="pr-3 pb-2 font-medium">Valor</th>
-                            <th className="pb-2 text-right font-medium">Tipo</th>
+                            <th className="pb-2 text-right font-medium">
+                              Tipo
+                            </th>
                           </tr>
                         </thead>
                         <tbody>

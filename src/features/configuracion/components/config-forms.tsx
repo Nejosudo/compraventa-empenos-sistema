@@ -257,9 +257,7 @@ export function ParametroRow({ parametro }: { parametro: Parametro }) {
   return (
     <tr className="border-border border-b last:border-b-0">
       <td className="py-4 pr-3 align-top">
-        <p className="text-sm font-medium">
-          {meta?.label ?? parametro.clave}
-        </p>
+        <p className="text-sm font-medium">{meta?.label ?? parametro.clave}</p>
         <p className="text-text-muted mt-0.5 font-mono text-[11px]">
           {parametro.clave}
         </p>
@@ -404,7 +402,9 @@ export function ConsecutivoRow({
       <td className="text-text-muted py-3 text-right align-top text-xs">
         <p>Último: {consecutivo.ultimo_numero}</p>
         <p>Siguiente: {consecutivo.ultimo_numero + 1}</p>
-        <p className="mt-1 text-[11px]">Ancho: {consecutivo.longitud} dígitos</p>
+        <p className="mt-1 text-[11px]">
+          Ancho: {consecutivo.longitud} dígitos
+        </p>
       </td>
     </tr>
   );

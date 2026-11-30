@@ -356,6 +356,80 @@ export type Database = {
           },
         ];
       };
+      documentos: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          entidad_id: string;
+          entidad_tipo: string;
+          es_sensible: boolean;
+          hash_sha256: string;
+          id: string;
+          local_id: string;
+          mime: string;
+          nombre: string;
+          reemplaza_id: string | null;
+          storage_path: string;
+          tamano: number;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          entidad_id: string;
+          entidad_tipo: string;
+          es_sensible?: boolean;
+          hash_sha256: string;
+          id?: string;
+          local_id: string;
+          mime: string;
+          nombre: string;
+          reemplaza_id?: string | null;
+          storage_path: string;
+          tamano: number;
+          version?: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          entidad_id?: string;
+          entidad_tipo?: string;
+          es_sensible?: boolean;
+          hash_sha256?: string;
+          id?: string;
+          local_id?: string;
+          mime?: string;
+          nombre?: string;
+          reemplaza_id?: string | null;
+          storage_path?: string;
+          tamano?: number;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "documentos_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "documentos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "documentos_reemplaza_id_fkey";
+            columns: ["reemplaza_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       esquema_migraciones: {
         Row: {
           aplicado_en: string;
@@ -483,7 +557,15 @@ export type Database = {
           updated_at?: string;
           zona_horaria?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "fk_locales_logo_documento";
+            columns: ["logo_documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       parametros_local: {
         Row: {
@@ -733,6 +815,24 @@ export type Database = {
           p_tabla: string;
         };
         Returns: undefined;
+      };
+      fn_registrar_descarga: {
+        Args: { p_documento_id: string };
+        Returns: undefined;
+      };
+      fn_registrar_documento: {
+        Args: {
+          p_entidad_id: string;
+          p_entidad_tipo: string;
+          p_es_sensible?: boolean;
+          p_hash_sha256: string;
+          p_local_id: string;
+          p_mime: string;
+          p_nombre: string;
+          p_storage_path: string;
+          p_tamano: number;
+        };
+        Returns: string;
       };
       fn_siguiente_consecutivo: {
         Args: { p_anio?: number; p_local_id?: string; p_tipo: string };

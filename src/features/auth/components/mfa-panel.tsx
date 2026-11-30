@@ -61,9 +61,7 @@ export function MfaPanel({
       const totpFactors =
         data?.totp && data.totp.length > 0
           ? data.totp
-          : (data?.all ?? []).filter(
-              (factor) => factor.factor_type === "totp",
-            );
+          : (data?.all ?? []).filter((factor) => factor.factor_type === "totp");
 
       const verified = totpFactors.find(
         (factor) => factor.status === "verified",
@@ -328,10 +326,10 @@ export function MfaPanel({
           </Button>
 
           {intentoPendiente && !qr ? (
-            <div className="space-y-2 border-t border-border pt-3">
-              <p className="text-xs text-text-muted">
-                Si ya escaneaste el código, usa el de tu aplicación. Si no, puedes
-                descartar este intento y generar un QR nuevo.
+            <div className="border-border space-y-2 border-t pt-3">
+              <p className="text-text-muted text-xs">
+                Si ya escaneaste el código, usa el de tu aplicación. Si no,
+                puedes descartar este intento y generar un QR nuevo.
               </p>
               <Button
                 type="button"
