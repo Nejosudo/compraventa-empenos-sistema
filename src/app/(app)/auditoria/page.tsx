@@ -14,7 +14,7 @@ import {
 import { getAuditoria } from "@/features/auditoria/queries";
 import { requireAuditAccess } from "@/lib/auth/guards";
 import { formatDateTime } from "@/lib/dates";
-import { getLocalesMap } from "@/lib/queries/locales";
+import { getLocalesMap, getLocalesOptions } from "@/lib/queries/locales";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Auditoría" };
@@ -33,11 +33,26 @@ const ACCIONES = [
   "job",
 ] as const;
 
+const ACCION_LABELS: Record<(typeof ACCIONES)[number], string> = {
+  insert: "Creación",
+  update: "Actualización",
+  delete: "Eliminación",
+  anulacion: "Anulación",
+  login: "Inicio de sesión",
+  logout: "Cierre de sesión",
+  export: "Exportación",
+  import: "Importación",
+  print: "Impresión",
+  view: "Consulta",
+  job: "Proceso automático",
+};
+
 type SearchParams = Promise<{
   desde?: string;
   hasta?: string;
   tabla?: string;
   accion?: string;
+  local?: string;
   q?: string;
   page?: string;
 }>;
@@ -60,21 +75,26 @@ export default async function AuditoriaPage({
 }: {
   searchParams: SearchParams;
 }) {
-  await requireAuditAccess();
+  const ctx = await requireAuditAccess();
   const params = await searchParams;
   const page = parsePage(params.page);
+  const esSuperadmin = ctx.app.rol === "superadmin";
 
-  const [{ rows, count, pageSize, error }, localesMap] = await Promise.all([
+  const [auditoria, localesMap, locales] = await Promise.all([
     getAuditoria({
       desde: params.desde,
       hasta: params.hasta,
       tabla: params.tabla,
       accion: params.accion,
+      localId: esSuperadmin ? params.local : undefined,
       q: params.q,
       page,
     }),
     getLocalesMap(),
+    esSuperadmin ? getLocalesOptions() : Promise.resolve([]),
   ]);
+
+  const { rows, count, pageSize, error } = auditoria;
 
   return (
     <div className="space-y-6">
@@ -83,7 +103,7 @@ export default async function AuditoriaPage({
         description="Registro inmutable de cambios y accesos. Solo lectura."
       />
 
-      <form className="border-border bg-card grid gap-3 rounded-xl border p-4 sm:grid-cols-2 lg:grid-cols-6">
+      <form className="border-border bg-card grid gap-3 rounded-xl border p-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         <div className="space-y-1">
           <label htmlFor="desde" className="text-text-muted text-xs">
             Desde
@@ -108,6 +128,26 @@ export default async function AuditoriaPage({
             className="h-10"
           />
         </div>
+        {esSuperadmin ? (
+          <div className="space-y-1">
+            <label htmlFor="local" className="text-text-muted text-xs">
+              Local
+            </label>
+            <select
+              id="local"
+              name="local"
+              defaultValue={params.local ?? ""}
+              className="border-input h-10 w-full rounded-lg border bg-transparent px-2.5 text-sm"
+            >
+              <option value="">Todos los locales</option>
+              {locales.map((local) => (
+                <option key={local.id} value={local.id}>
+                  {local.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         <div className="space-y-1">
           <label htmlFor="tabla" className="text-text-muted text-xs">
             Tabla
@@ -133,7 +173,7 @@ export default async function AuditoriaPage({
             <option value="">Todas</option>
             {ACCIONES.map((accion) => (
               <option key={accion} value={accion}>
-                {accion}
+                {ACCION_LABELS[accion]}
               </option>
             ))}
           </select>
@@ -150,12 +190,22 @@ export default async function AuditoriaPage({
             className="h-10"
           />
         </div>
-        <div className="flex items-end">
-          <Button type="submit" className="h-10 w-full">
+        <div className="flex items-end gap-2">
+          <Button type="submit" className="h-10 flex-1">
             Filtrar
+          </Button>
+          <Button asChild variant="outline" className="h-10">
+            <a href="/auditoria">Limpiar</a>
           </Button>
         </div>
       </form>
+
+      {!esSuperadmin ? (
+        <p className="text-text-muted text-xs">
+          Solo se muestran eventos de tu local. Las acciones del
+          superadministrador no aparecen en esta vista.
+        </p>
+      ) : null}
 
       {error ? <ErrorState description={error} /> : null}
 
@@ -168,8 +218,11 @@ export default async function AuditoriaPage({
 
       {rows.length > 0 ? (
         <>
+          <p className="text-text-muted text-xs">
+            {count} evento(s) encontrados.
+          </p>
           <div className="border-border bg-card overflow-x-auto rounded-xl border">
-            <Table>
+            <Table className="min-w-[900px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>Fecha</TableHead>
@@ -199,7 +252,9 @@ export default async function AuditoriaPage({
                     </TableCell>
                     <TableCell>
                       <span className="border-border bg-surface-2 rounded-full border px-2 py-0.5 text-xs">
-                        {row.accion}
+                        {ACCION_LABELS[
+                          row.accion as (typeof ACCIONES)[number]
+                        ] ?? row.accion}
                       </span>
                     </TableCell>
                     <TableCell className="font-mono text-xs">
@@ -272,6 +327,7 @@ export default async function AuditoriaPage({
               hasta: params.hasta,
               tabla: params.tabla,
               accion: params.accion,
+              local: params.local,
               q: params.q,
             }}
           />

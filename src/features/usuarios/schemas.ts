@@ -3,7 +3,11 @@ import { uuidSchema } from "@/lib/validation";
 import { ROLES } from "@/types/domain";
 
 const emptyToUndefined = (value: unknown) =>
-  typeof value === "string" && value.trim() === "" ? undefined : value;
+  value === null ||
+  value === undefined ||
+  (typeof value === "string" && value.trim() === "")
+    ? undefined
+    : value;
 
 const email = z
   .string()

@@ -16,6 +16,26 @@ import { ROLES, ROLE_LABELS, type Rol } from "@/types/domain";
 const ADMIN_ROLES: Rol[] = ["colaborador", "auditor"];
 const SUPER_ROLES: Rol[] = [...ROLES];
 
+type FormValues = {
+  email: string;
+  nombres: string;
+  apellidos: string;
+  documento: string;
+  telefono: string;
+  rol: Rol;
+  local_id: string;
+};
+
+const initialValues: FormValues = {
+  email: "",
+  nombres: "",
+  apellidos: "",
+  documento: "",
+  telefono: "",
+  rol: "colaborador",
+  local_id: "",
+};
+
 export function CreateUserForm({
   actorRol,
   locales,
@@ -29,10 +49,12 @@ export function CreateUserForm({
     createUserAction,
     initialActionState,
   );
-  const [rol, setRol] = useState<Rol>(
-    actorRol === "superadmin" ? "colaborador" : "colaborador",
-  );
+  const [values, setValues] = useState<FormValues>(initialValues);
   const roles = actorRol === "superadmin" ? SUPER_ROLES : ADMIN_ROLES;
+
+  function setField<K extends keyof FormValues>(key: K, value: FormValues[K]) {
+    setValues((current) => ({ ...current, [key]: value }));
+  }
 
   if (state.status === "success" && state.tempPassword) {
     return (
@@ -81,11 +103,13 @@ export function CreateUserForm({
             type="email"
             autoComplete="email"
             required
+            value={values.email}
+            onChange={(event) => setField("email", event.target.value)}
             className="h-10"
             aria-invalid={Boolean(state.fields?.email) || undefined}
           />
           {state.fields?.email ? (
-            <p className="text-danger text-xs">{state.fields.email}</p>
+            <p className="text-xs text-danger">{state.fields.email}</p>
           ) : null}
         </div>
 
@@ -95,11 +119,13 @@ export function CreateUserForm({
             id="nombres"
             name="nombres"
             required
+            value={values.nombres}
+            onChange={(event) => setField("nombres", event.target.value)}
             className="h-10"
             aria-invalid={Boolean(state.fields?.nombres) || undefined}
           />
           {state.fields?.nombres ? (
-            <p className="text-danger text-xs">{state.fields.nombres}</p>
+            <p className="text-xs text-danger">{state.fields.nombres}</p>
           ) : null}
         </div>
 
@@ -109,22 +135,36 @@ export function CreateUserForm({
             id="apellidos"
             name="apellidos"
             required
+            value={values.apellidos}
+            onChange={(event) => setField("apellidos", event.target.value)}
             className="h-10"
             aria-invalid={Boolean(state.fields?.apellidos) || undefined}
           />
           {state.fields?.apellidos ? (
-            <p className="text-danger text-xs">{state.fields.apellidos}</p>
+            <p className="text-xs text-danger">{state.fields.apellidos}</p>
           ) : null}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="documento">Documento</Label>
-          <Input id="documento" name="documento" className="h-10" />
+          <Input
+            id="documento"
+            name="documento"
+            value={values.documento}
+            onChange={(event) => setField("documento", event.target.value)}
+            className="h-10"
+          />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="telefono">Teléfono</Label>
-          <Input id="telefono" name="telefono" className="h-10" />
+          <Input
+            id="telefono"
+            name="telefono"
+            value={values.telefono}
+            onChange={(event) => setField("telefono", event.target.value)}
+            className="h-10"
+          />
         </div>
 
         <div className="space-y-2">
@@ -132,9 +172,9 @@ export function CreateUserForm({
           <select
             id="rol"
             name="rol"
-            value={rol}
-            onChange={(event) => setRol(event.target.value as Rol)}
-            className="border-input focus-visible:ring-ring h-10 w-full rounded-lg border bg-transparent px-2.5 text-sm outline-none focus-visible:ring-2"
+            value={values.rol}
+            onChange={(event) => setField("rol", event.target.value as Rol)}
+            className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {roles.map((role) => (
               <option key={role} value={role}>
@@ -142,16 +182,21 @@ export function CreateUserForm({
               </option>
             ))}
           </select>
+          <p className="text-xs text-text-muted">
+            El colaborador registra operaciones; el auditor solo consulta.
+          </p>
         </div>
 
-        {actorRol === "superadmin" && rol !== "superadmin" ? (
+        {actorRol === "superadmin" && values.rol !== "superadmin" ? (
           <div className="space-y-2">
             <Label htmlFor="local_id">Local</Label>
             <select
               id="local_id"
               name="local_id"
               required
-              className="border-input focus-visible:ring-ring h-10 w-full rounded-lg border bg-transparent px-2.5 text-sm outline-none focus-visible:ring-2"
+              value={values.local_id}
+              onChange={(event) => setField("local_id", event.target.value)}
+              className="h-10 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="">Selecciona un local</option>
               {locales.map((local) => (
@@ -161,7 +206,7 @@ export function CreateUserForm({
               ))}
             </select>
             {state.fields?.local_id ? (
-              <p className="text-danger text-xs">{state.fields.local_id}</p>
+              <p className="text-xs text-danger">{state.fields.local_id}</p>
             ) : null}
           </div>
         ) : null}
@@ -169,14 +214,14 @@ export function CreateUserForm({
         {actorRol === "administrador" ? (
           <div className="space-y-2">
             <Label>Local</Label>
-            <p className="border-border bg-surface-2 text-text-secondary flex h-10 items-center rounded-lg border px-2.5 text-sm">
+            <p className="flex h-10 items-center rounded-lg border border-border bg-surface-2 px-2.5 text-sm text-text-secondary">
               {fixedLocalName ?? "Tu local"}
             </p>
           </div>
         ) : null}
       </div>
 
-      <p className="text-text-muted text-xs">
+      <p className="text-xs text-text-muted">
         Se generará una clave temporal de 16 caracteres. Se mostrará una sola
         vez y el usuario deberá cambiarla al ingresar.
       </p>

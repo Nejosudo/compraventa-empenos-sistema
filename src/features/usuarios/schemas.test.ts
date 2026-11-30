@@ -36,6 +36,23 @@ describe("createUserSchema", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it("acepta local_id nulo (administrador de local)", () => {
+    const result = createUserSchema.safeParse({
+      email: "a@b.co",
+      nombres: "Ana",
+      apellidos: "Pérez",
+      documento: "",
+      telefono: "",
+      rol: "colaborador",
+      local_id: null,
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.local_id).toBeUndefined();
+    }
+  });
 });
 
 describe("updateUserSchema", () => {

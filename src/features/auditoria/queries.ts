@@ -7,6 +7,7 @@ export type AuditoriaFilters = {
   hasta?: string;
   tabla?: string;
   accion?: string;
+  localId?: string;
   q?: string;
   page: number;
 };
@@ -55,6 +56,10 @@ export async function getAuditoria(filters: AuditoriaFilters) {
 
   if (filters.tabla) {
     query = query.eq("tabla", filters.tabla);
+  }
+
+  if (filters.localId) {
+    query = query.eq("local_id", filters.localId);
   }
 
   if (filters.accion) {

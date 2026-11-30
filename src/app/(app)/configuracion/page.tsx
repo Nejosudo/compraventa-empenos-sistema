@@ -18,6 +18,29 @@ import { requireAdminLocal } from "@/lib/auth/guards";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Configuración" };
 
+const GRUPOS = [
+  {
+    id: "operacion",
+    label: "Operación",
+    description: "Reglas del día a día: gracia y vencimientos.",
+  },
+  {
+    id: "finanzas",
+    label: "Finanzas",
+    description: "Tasas, mora, redondeo y márgenes.",
+  },
+  {
+    id: "documentos",
+    label: "Documentos",
+    description: "Prefijos y versión de plantillas.",
+  },
+  {
+    id: "seguridad",
+    label: "Seguridad",
+    description: "Parámetros de acceso y protección.",
+  },
+] as const;
+
 export default async function ConfiguracionPage() {
   const ctx = await requireAdminLocal();
   const localId = ctx.profile.local_id;
@@ -83,21 +106,46 @@ export default async function ConfiguracionPage() {
               No hay parámetros configurados.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-border text-text-muted border-b text-left text-xs">
-                    <th className="pr-3 pb-2 font-medium">Clave</th>
-                    <th className="pr-3 pb-2 font-medium">Valor</th>
-                    <th className="pb-2 text-right font-medium">Descripción</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {parametros.map((parametro) => (
-                    <ParametroRow key={parametro.id} parametro={parametro} />
-                  ))}
-                </tbody>
-              </table>
+            <div className="space-y-8">
+              {GRUPOS.map((grupo) => {
+                const items = parametros.filter(
+                  (parametro) => parametro.grupo === grupo.id,
+                );
+
+                if (items.length === 0) {
+                  return null;
+                }
+
+                return (
+                  <section key={grupo.id} className="space-y-2">
+                    <div>
+                      <h3 className="text-sm font-semibold">{grupo.label}</h3>
+                      <p className="text-text-muted text-xs">
+                        {grupo.description}
+                      </p>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-border text-text-muted border-b text-left text-xs">
+                            <th className="pr-3 pb-2 font-medium">Parámetro</th>
+                            <th className="pr-3 pb-2 font-medium">Valor</th>
+                            <th className="pb-2 text-right font-medium">Tipo</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {items.map((parametro) => (
+                            <ParametroRow
+                              key={parametro.id}
+                              parametro={parametro}
+                            />
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                );
+              })}
             </div>
           )}
         </CardContent>

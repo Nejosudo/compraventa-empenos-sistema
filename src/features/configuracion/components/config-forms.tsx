@@ -45,9 +45,73 @@ type Consecutivo = {
   longitud: number;
 };
 
+const PARAM_META: Record<
+  string,
+  { label: string; help: string; unit?: string }
+> = {
+  dias_gracia: {
+    label: "Días de gracia",
+    help: "Días antes de aplicar mora a una cuota vencida.",
+    unit: "días",
+  },
+  tasa_mora_default: {
+    label: "Tasa de mora por defecto",
+    help: "Porcentaje mensual aplicado al saldo vencido.",
+    unit: "% mensual",
+  },
+  redondeo_cuota: {
+    label: "Redondeo de cuota",
+    help: "Múltiplo en pesos al que se redondea la cuota.",
+    unit: "COP",
+  },
+  dias_proximo_vencer: {
+    label: "Días para próximo vencimiento",
+    help: "Días antes del vencimiento para marcarlo como próximo.",
+    unit: "días",
+  },
+  margen_minimo: {
+    label: "Margen mínimo de venta",
+    help: "Margen mínimo esperado al vender un artículo.",
+    unit: "%",
+  },
+  mora_financiamiento: {
+    label: "Mora de financiamiento",
+    help: "Porcentaje mensual de mora para cuotas de financiamiento.",
+    unit: "% mensual",
+  },
+  prefijos: {
+    label: "Prefijos de documentos",
+    help: "Prefijo que se usa al generar cada tipo de documento.",
+    unit: "JSON",
+  },
+  politica_retiro_ahorro: {
+    label: "Política de retiro de ahorro",
+    help: "Reglas de retiro y penalidad del ahorro programado.",
+    unit: "JSON",
+  },
+  version_plantilla: {
+    label: "Versión de plantillas",
+    help: "Versión base de los contratos y documentos.",
+  },
+};
+
+const TIPO_CONSECUTIVO: Record<string, string> = {
+  empeno: "Empeños",
+  venta: "Ventas",
+  compra: "Compras",
+  financiamiento: "Financiamientos",
+  ahorro: "Ahorro programado",
+  factura_venta: "Facturas de venta",
+  contrato_empeno: "Contratos de empeño",
+  contrato_venta: "Contratos de venta",
+  contrato_compra: "Contratos de compra",
+  contrato_financiamiento: "Contratos de financiamiento",
+  contrato_ahorro: "Contratos de ahorro",
+};
+
 function valorTexto(parametro: Parametro): string {
   if (parametro.tipo === "json") {
-    return JSON.stringify(parametro.valor);
+    return JSON.stringify(parametro.valor, null, 2);
   }
 
   if (typeof parametro.valor === "string") {
@@ -188,16 +252,27 @@ export function ParametroRow({ parametro }: { parametro: Parametro }) {
     upsertParameterAction,
     initialActionState,
   );
+  const meta = PARAM_META[parametro.clave];
 
   return (
     <tr className="border-border border-b last:border-b-0">
-      <td className="py-3 pr-3 align-top">
-        <p className="font-mono text-xs font-medium">{parametro.clave}</p>
-        <p className="text-text-muted mt-0.5 text-[11px]">
-          {parametro.grupo} · {parametro.tipo}
+      <td className="py-4 pr-3 align-top">
+        <p className="text-sm font-medium">
+          {meta?.label ?? parametro.clave}
         </p>
+        <p className="text-text-muted mt-0.5 font-mono text-[11px]">
+          {parametro.clave}
+        </p>
+        <p className="text-text-muted mt-1 max-w-64 text-xs leading-relaxed">
+          {meta?.help ?? parametro.descripcion ?? "Sin descripción."}
+        </p>
+        {meta?.unit ? (
+          <p className="text-text-muted mt-1 text-[11px]">
+            Unidad: {meta.unit}
+          </p>
+        ) : null}
       </td>
-      <td className="py-3 pr-3 align-top">
+      <td className="py-4 pr-3 align-top">
         <form action={formAction} className="flex flex-wrap items-start gap-2">
           <input type="hidden" name="clave" value={parametro.clave} />
           <input type="hidden" name="tipo" value={parametro.tipo} />
@@ -205,7 +280,7 @@ export function ParametroRow({ parametro }: { parametro: Parametro }) {
           <input
             type="hidden"
             name="descripcion"
-            value={parametro.descripcion ?? ""}
+            value={parametro.descripcion ?? meta?.help ?? ""}
           />
 
           {parametro.tipo === "boolean" ? (
@@ -221,13 +296,20 @@ export function ParametroRow({ parametro }: { parametro: Parametro }) {
             <textarea
               name="valor"
               defaultValue={valorTexto(parametro)}
-              rows={2}
-              className="border-input min-w-48 flex-1 rounded-lg border bg-transparent px-2 py-1.5 font-mono text-xs"
+              rows={4}
+              spellCheck={false}
+              className="border-input min-w-56 flex-1 rounded-lg border bg-transparent px-2 py-1.5 font-mono text-xs"
             />
           ) : (
             <Input
               name="valor"
-              type={parametro.tipo === "number" ? "number" : "text"}
+              type={
+                parametro.tipo === "number"
+                  ? "number"
+                  : parametro.tipo === "date"
+                    ? "date"
+                    : "text"
+              }
               step={parametro.tipo === "number" ? "any" : undefined}
               defaultValue={valorTexto(parametro)}
               className="h-9 min-w-40 flex-1"
@@ -246,8 +328,8 @@ export function ParametroRow({ parametro }: { parametro: Parametro }) {
           <p className="text-success mt-1 text-xs">Guardado</p>
         ) : null}
       </td>
-      <td className="text-text-muted py-3 text-right align-top text-xs">
-        {parametro.descripcion ?? "—"}
+      <td className="text-text-muted py-4 text-right align-top text-xs">
+        {parametro.tipo === "json" ? "Objeto JSON" : parametro.tipo}
       </td>
     </tr>
   );
@@ -268,8 +350,12 @@ export function ConsecutivoRow({
   return (
     <tr className="border-border border-b last:border-b-0">
       <td className="py-3 pr-3 align-top">
-        <p className="font-mono text-xs font-medium">{consecutivo.tipo}</p>
-        <p className="text-text-muted mt-0.5 text-[11px]">{consecutivo.anio}</p>
+        <p className="text-sm font-medium">
+          {TIPO_CONSECUTIVO[consecutivo.tipo] ?? consecutivo.tipo}
+        </p>
+        <p className="text-text-muted mt-0.5 font-mono text-[11px]">
+          {consecutivo.tipo} · {consecutivo.anio}
+        </p>
       </td>
       <td className="py-3 pr-3 align-top">
         <form action={formAction} className="flex flex-wrap items-center gap-2">
@@ -281,6 +367,7 @@ export function ConsecutivoRow({
             defaultValue={consecutivo.prefijo}
             maxLength={12}
             aria-label="Prefijo"
+            title="Prefijo del documento (ej. VEN)"
             className="h-9 w-24"
           />
           <Input
@@ -290,6 +377,7 @@ export function ConsecutivoRow({
             max={12}
             defaultValue={consecutivo.longitud}
             aria-label="Longitud"
+            title="Cantidad de dígitos del consecutivo"
             className="h-9 w-20"
           />
           <Input
@@ -297,7 +385,8 @@ export function ConsecutivoRow({
             type="number"
             min={0}
             defaultValue={consecutivo.ultimo_numero}
-            aria-label="Último número"
+            aria-label="Último número emitido"
+            title="Último número emitido; no puede disminuir"
             className="h-9 w-28"
           />
           <Button type="submit" size="sm" disabled={pending}>
@@ -313,7 +402,9 @@ export function ConsecutivoRow({
         ) : null}
       </td>
       <td className="text-text-muted py-3 text-right align-top text-xs">
-        Siguiente: {consecutivo.ultimo_numero + 1}
+        <p>Último: {consecutivo.ultimo_numero}</p>
+        <p>Siguiente: {consecutivo.ultimo_numero + 1}</p>
+        <p className="mt-1 text-[11px]">Ancho: {consecutivo.longitud} dígitos</p>
       </td>
     </tr>
   );
