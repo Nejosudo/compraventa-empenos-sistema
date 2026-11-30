@@ -30,9 +30,76 @@ export const metadata = { title: "Panel" };
 export default async function DashboardPage() {
   const ctx = await requireProfile();
   const status = await getFoundationStatus();
-  const { data, error } = await getDashboard();
-  const today = formatBusinessDate(todayBusinessDate());
   const esAdmin = ctx.app.rol === "administrador";
+  const esOperador = esAdmin || ctx.app.rol === "colaborador";
+  const { data, error } = esOperador
+    ? await getDashboard()
+    : { data: null, error: null };
+  const today = formatBusinessDate(todayBusinessDate());
+
+  if (!esOperador) {
+    const esSuperadmin = ctx.app.rol === "superadmin";
+
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Panel"
+          description={`Hoy es ${today} (America/Bogota). Acceso de consulta y administración.`}
+        />
+
+        {!status.schemaReady ? (
+          <div className="border-warning-border bg-warning-surface text-warning flex gap-3 rounded-xl border p-4">
+            <AlertTriangle
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <div className="space-y-1 text-sm">
+              <p className="font-medium">
+                El esquema base aún no está aplicado
+              </p>
+              <Link
+                href="/configuracion/estado"
+                className="font-medium underline underline-offset-4"
+              >
+                Revisar estado del sistema
+              </Link>
+            </div>
+          </div>
+        ) : null}
+
+        <Card className="ring-border">
+          <CardHeader>
+            <CardTitle>
+              {esSuperadmin ? "Administración de plataforma" : "Auditoría"}
+            </CardTitle>
+            <CardDescription>
+              {esSuperadmin
+                ? "Gestiona locales, usuarios y revisa la actividad global."
+                : "Consulta la trazabilidad de las operaciones del local."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            {esSuperadmin ? (
+              <>
+                <Button asChild variant="outline">
+                  <Link href="/superadmin/locales">Locales</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/usuarios">Usuarios</Link>
+                </Button>
+              </>
+            ) : null}
+            <Button asChild variant="outline">
+              <Link href="/auditoria">Auditoría</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/perfil">Mi perfil</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
