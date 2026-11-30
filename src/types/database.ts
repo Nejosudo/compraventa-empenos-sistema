@@ -542,12 +542,14 @@ export type Database = {
           activo: boolean;
           apellidos: string;
           created_at: string;
+          debe_cambiar_password: boolean;
           documento: string | null;
           email: string;
           id: string;
           local_id: string | null;
           mfa_habilitado: boolean;
           nombres: string;
+          password_changed_at: string | null;
           rol: Database["public"]["Enums"]["rol_usuario"];
           telefono: string | null;
           ultimo_acceso: string | null;
@@ -558,12 +560,14 @@ export type Database = {
           activo?: boolean;
           apellidos: string;
           created_at?: string;
+          debe_cambiar_password?: boolean;
           documento?: string | null;
           email: string;
           id: string;
           local_id?: string | null;
           mfa_habilitado?: boolean;
           nombres: string;
+          password_changed_at?: string | null;
           rol: Database["public"]["Enums"]["rol_usuario"];
           telefono?: string | null;
           ultimo_acceso?: string | null;
@@ -573,12 +577,14 @@ export type Database = {
           activo?: boolean;
           apellidos?: string;
           created_at?: string;
+          debe_cambiar_password?: boolean;
           documento?: string | null;
           email?: string;
           id?: string;
           local_id?: string | null;
           mfa_habilitado?: boolean;
           nombres?: string;
+          password_changed_at?: string | null;
           rol?: Database["public"]["Enums"]["rol_usuario"];
           telefono?: string | null;
           ultimo_acceso?: string | null;
@@ -599,6 +605,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      current_aal: { Args: Record<PropertyKey, never>; Returns: string };
       current_activo: { Args: Record<PropertyKey, never>; Returns: boolean };
       current_local_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_rol: { Args: Record<PropertyKey, never>; Returns: string };
@@ -669,6 +676,24 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_crear_local_con_admin: {
+        Args: {
+          p_admin_apellidos: string;
+          p_admin_nombres: string;
+          p_admin_user_id: string;
+          p_ciudad?: string;
+          p_departamento?: string;
+          p_direccion?: string;
+          p_email?: string;
+          p_fecha_apertura?: string;
+          p_moneda?: string;
+          p_nit?: string;
+          p_nombre: string;
+          p_telefono?: string;
+          p_zona_horaria?: string;
+        };
+        Returns: string;
+      };
       fn_crear_perfil: {
         Args: {
           p_apellidos: string;
@@ -680,6 +705,22 @@ export type Database = {
           p_user_id: string;
         };
         Returns: string;
+      };
+      fn_marcar_mfa: {
+        Args: { p_habilitado: boolean; p_perfil_id: string };
+        Returns: undefined;
+      };
+      fn_marcar_password_cambiada: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      fn_marcar_password_temporal: {
+        Args: { p_perfil_id: string };
+        Returns: undefined;
+      };
+      fn_registrar_acceso: {
+        Args: { p_accion: Database["public"]["Enums"]["accion_auditoria"] };
+        Returns: undefined;
       };
       fn_registrar_auditoria: {
         Args: {

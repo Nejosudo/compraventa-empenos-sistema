@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getSessionClaims } from "@/lib/auth";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getSiteUrl } from "@/lib/env/server";
@@ -52,12 +53,27 @@ export async function loginAction(
     return { status: "error", message };
   }
 
+  const audit = await supabase.rpc("fn_registrar_acceso", {
+    p_accion: "login",
+  });
+
+  if (audit.error) {
+    await supabase.auth.signOut();
+
+    return {
+      status: "error",
+      message:
+        "No se pudo registrar el acceso en auditoría. Intenta de nuevo o contacta a soporte.",
+    };
+  }
+
   redirect(safeNextPath(formData.get("next")));
 }
 
 export async function logoutAction(): Promise<void> {
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
+    await supabase.rpc("fn_registrar_acceso", { p_accion: "logout" });
     await supabase.auth.signOut();
   }
 
@@ -147,4 +163,64 @@ export async function updatePasswordAction(
 
   await supabase.auth.signOut();
   redirect("/login?mensaje=clave-actualizada");
+}
+
+export async function changeOwnPasswordAction(
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  if (!isSupabaseConfigured()) {
+    return { status: "error", message: NOT_CONFIGURED };
+  }
+
+  const claims = await getSessionClaims();
+
+  if (!claims?.sub) {
+    return {
+      status: "error",
+      message: "Tu sesión expiró. Vuelve a iniciar sesión.",
+    };
+  }
+
+  const parsed = newPasswordSchema.safeParse({
+    password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
+  });
+
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Revisa los datos ingresados.",
+      fields: fieldErrors(parsed.error),
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+  });
+
+  if (error) {
+    return {
+      status: "error",
+      message:
+        error.code === "same_password"
+          ? "La nueva contraseña debe ser diferente a la anterior."
+          : "No fue posible actualizar la contraseña. Intenta de nuevo.",
+    };
+  }
+
+  const { error: flagError } = await supabase.rpc(
+    "fn_marcar_password_cambiada",
+  );
+
+  if (flagError) {
+    return {
+      status: "error",
+      message:
+        "La contraseña se cambió, pero no se pudo actualizar el estado del perfil. Vuelve a iniciar sesión.",
+    };
+  }
+
+  redirect("/dashboard");
 }

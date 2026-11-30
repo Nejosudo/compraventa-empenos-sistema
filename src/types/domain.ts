@@ -29,4 +29,5 @@ export type AppClaims = {
   rol: Rol | null;
   localId: string | null;
   activo: boolean;
+  aal: string | null;
 };

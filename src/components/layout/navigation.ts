@@ -1,25 +1,19 @@
 import {
-  Boxes,
-  CircleDollarSign,
   ClipboardList,
-  FileSignature,
-  HandCoins,
-  Landmark,
   LayoutDashboard,
-  PiggyBank,
-  ReceiptText,
   Settings2,
-  ShoppingCart,
+  ShieldCheck,
+  UserRound,
   Users,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
+import type { Rol } from "@/types/domain";
 
 export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-  enabled: boolean;
+  roles: Rol[];
 };
 
 export type NavGroup = {
@@ -27,11 +21,17 @@ export type NavGroup = {
   items: NavItem[];
 };
 
+const ALL_ROLES: Rol[] = [
+  "superadmin",
+  "administrador",
+  "colaborador",
+  "auditor",
+];
+
 /**
  * Menú principal (Documentation/04-diseno-ui-ux.md §6).
- * Los módulos se habilitan al completar sus 10 artefactos. Un módulo
- * deshabilitado no se muestra: nunca se dejan opciones grises ni botones
- * muertos.
+ * Solo se muestran módulos terminados y permitidos para el rol. Un módulo
+ * incompleto no se publica: no hay opciones grises ni botones muertos.
  */
 export const navigation: NavGroup[] = [
   {
@@ -41,57 +41,7 @@ export const navigation: NavGroup[] = [
         href: "/dashboard",
         label: "Panel",
         icon: LayoutDashboard,
-        enabled: true,
-      },
-    ],
-  },
-  {
-    label: "Operación",
-    items: [
-      { href: "/clientes", label: "Clientes", icon: Users, enabled: false },
-      {
-        href: "/inventario",
-        label: "Inventario",
-        icon: Boxes,
-        enabled: false,
-      },
-      { href: "/empenos", label: "Empeños", icon: HandCoins, enabled: false },
-      {
-        href: "/financiamientos",
-        label: "Financiamientos",
-        icon: CircleDollarSign,
-        enabled: false,
-      },
-      {
-        href: "/ahorros",
-        label: "Ahorro programado",
-        icon: PiggyBank,
-        enabled: false,
-      },
-      {
-        href: "/compras",
-        label: "Compras",
-        icon: ShoppingCart,
-        enabled: false,
-      },
-      { href: "/ventas", label: "Ventas", icon: ReceiptText, enabled: false },
-      { href: "/caja", label: "Caja", icon: Wallet, enabled: false },
-    ],
-  },
-  {
-    label: "Documentos",
-    items: [
-      {
-        href: "/contratos",
-        label: "Contratos",
-        icon: FileSignature,
-        enabled: false,
-      },
-      {
-        href: "/facturas",
-        label: "Facturas",
-        icon: ClipboardList,
-        enabled: false,
+        roles: ALL_ROLES,
       },
     ],
   },
@@ -99,20 +49,58 @@ export const navigation: NavGroup[] = [
     label: "Administración",
     items: [
       {
-        href: "/configuracion/estado",
-        label: "Estado del sistema",
+        href: "/usuarios",
+        label: "Usuarios",
+        icon: Users,
+        roles: ["superadmin", "administrador"],
+      },
+      {
+        href: "/configuracion",
+        label: "Configuración",
         icon: Settings2,
-        enabled: true,
+        roles: ["administrador"],
+      },
+      {
+        href: "/auditoria",
+        label: "Auditoría",
+        icon: ShieldCheck,
+        roles: ["superadmin", "administrador", "auditor"],
+      },
+    ],
+  },
+  {
+    label: "Plataforma",
+    items: [
+      {
+        href: "/superadmin/locales",
+        label: "Locales",
+        icon: ClipboardList,
+        roles: ["superadmin"],
+      },
+    ],
+  },
+  {
+    label: "Cuenta",
+    items: [
+      {
+        href: "/perfil",
+        label: "Mi perfil",
+        icon: UserRound,
+        roles: ALL_ROLES,
       },
     ],
   },
 ];
 
-export const enabledNavigation: NavGroup[] = navigation
-  .map((group) => ({
-    ...group,
-    items: group.items.filter((item) => item.enabled),
-  }))
-  .filter((group) => group.items.length > 0);
+export function navigationForRole(rol: Rol | null): NavGroup[] {
+  if (!rol) {
+    return [];
+  }
 
-export const platformIcon = Landmark;
+  return navigation
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.roles.includes(rol)),
+    }))
+    .filter((group) => group.items.length > 0);
+}

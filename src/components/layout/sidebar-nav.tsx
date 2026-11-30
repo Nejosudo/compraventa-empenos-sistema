@@ -3,14 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
-import { enabledNavigation } from "@/components/layout/navigation";
+import { navigationForRole } from "@/components/layout/navigation";
+import type { Rol } from "@/types/domain";
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+export function SidebarNav({
+  rol,
+  onNavigate,
+}: {
+  rol: Rol | null;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
+  const groups = navigationForRole(rol);
 
   return (
     <nav aria-label="Menú principal" className="space-y-5">
-      {enabledNavigation.map((group) => (
+      {groups.map((group) => (
         <div key={group.label} className="space-y-1">
           <p className="text-text-muted px-2.5 text-[11px] font-medium tracking-wide uppercase">
             {group.label}

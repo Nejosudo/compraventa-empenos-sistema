@@ -51,6 +51,7 @@ export function toAppClaims(claims: JwtPayload): AppClaims {
     localId:
       typeof appMetadata.local_id === "string" ? appMetadata.local_id : null,
     activo: appMetadata.activo !== false,
+    aal: typeof claims.aal === "string" ? claims.aal : null,
   };
 }
 

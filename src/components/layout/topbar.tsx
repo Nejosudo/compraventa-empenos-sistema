@@ -6,7 +6,7 @@ export function Topbar({ user }: { user: AppClaims }) {
   return (
     <header className="border-border bg-background/90 sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b px-4 backdrop-blur-sm lg:px-6">
       <div className="flex items-center gap-2">
-        <MobileNav />
+        <MobileNav rol={user.rol} />
         <p className="text-text-secondary text-sm font-medium lg:hidden">
           Compraventa Sistema
         </p>

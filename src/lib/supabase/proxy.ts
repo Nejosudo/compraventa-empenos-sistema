@@ -37,27 +37,28 @@ export async function updateSession(request: NextRequest) {
     supabaseUrl,
     supabasePublishableKey,
     {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet, headers) {
-        cookiesToSet.forEach(({ name, value }) => {
-          request.cookies.set(name, value);
-        });
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value);
+          });
 
-        supabaseResponse = NextResponse.next({ request });
+          supabaseResponse = NextResponse.next({ request });
 
-        cookiesToSet.forEach(({ name, value, options }) => {
-          supabaseResponse.cookies.set(name, value, options);
-        });
+          cookiesToSet.forEach(({ name, value, options }) => {
+            supabaseResponse.cookies.set(name, value, options);
+          });
 
-        Object.entries(headers ?? {}).forEach(([key, value]) => {
-          supabaseResponse.headers.set(key, value);
-        });
+          Object.entries(headers ?? {}).forEach(([key, value]) => {
+            supabaseResponse.headers.set(key, value);
+          });
+        },
       },
     },
-  });
+  );
 
   // No ejecutar lógica entre createServerClient y getClaims(): un refresh
   // duplicado puede revocar la sesión del usuario.

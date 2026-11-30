@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useRef } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -62,6 +63,12 @@ export function UserMenu({
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem>
+          <Link href="/perfil" className="flex items-center gap-1.5">
+            <UserRound aria-hidden="true" />
+            Mi perfil
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
           onSelect={() => formRef.current?.requestSubmit()}

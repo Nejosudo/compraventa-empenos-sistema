@@ -29,10 +29,14 @@ Ya está listo:
   idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
   `.supabase_sql/`.
 - Tests pgTAP de AC-01 a AC-16 en verde.
+- **UI de administración (spec 002):** locales, usuarios con clave temporal,
+  configuración, perfil, MFA TOTP obligatorio y auditoría.
+- Roles y permisos en servidor; admin/superadmin requieren `aal2`.
+- 26 tests unitarios y 4 E2E de humo con Playwright.
 
-Pendiente en F1: activar el hook, crear el primer superadministrador, storage,
-MFA y la UI de administración. El spec vive localmente en
-`Documentation/specs/001-fundacion-datos-f1` (ignorado por git).
+Pendiente en F1: activar el hook, probar login/MFA reales en navegador y
+storage. Los specs viven localmente en `Documentation/specs/` (ignorados por
+git).
 
 ## Requisitos
 
@@ -67,17 +71,18 @@ La clave secreta **nunca** lleva prefijo `NEXT_PUBLIC_`.
 
 ## Comandos
 
-| Comando           | Qué hace                       |
-| ----------------- | ------------------------------ |
-| `pnpm dev`        | Servidor de desarrollo         |
-| `pnpm build`      | Build de producción            |
-| `pnpm start`      | Servidor de producción         |
-| `pnpm lint`       | ESLint                         |
-| `pnpm typecheck`  | TypeScript sin emitir          |
-| `pnpm test`       | Vitest (una corrida)           |
-| `pnpm test:watch` | Vitest en modo watch           |
-| `pnpm check`      | Lint + tipos + pruebas         |
-| `pnpm db:types`   | Regenera los tipos de Supabase |
+| Comando           | Qué hace                        |
+| ----------------- | ------------------------------- |
+| `pnpm dev`        | Servidor de desarrollo          |
+| `pnpm build`      | Build de producción             |
+| `pnpm start`      | Servidor de producción          |
+| `pnpm lint`       | ESLint                          |
+| `pnpm typecheck`  | TypeScript sin emitir           |
+| `pnpm test`       | Vitest (una corrida)            |
+| `pnpm test:watch` | Vitest en modo watch            |
+| `pnpm test:e2e`   | Playwright (requiere navegador) |
+| `pnpm check`      | Lint + tipos + pruebas          |
+| `pnpm db:types`   | Regenera los tipos de Supabase  |
 
 ## Estructura
 

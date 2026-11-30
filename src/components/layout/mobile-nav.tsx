@@ -12,8 +12,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import type { Rol } from "@/types/domain";
 
-export function MobileNav() {
+export function MobileNav({ rol }: { rol: Rol | null }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -34,7 +35,7 @@ export function MobileNav() {
           <Brand />
         </SheetHeader>
         <div className="overflow-y-auto px-3 py-4">
-          <SidebarNav onNavigate={() => setOpen(false)} />
+          <SidebarNav rol={rol} onNavigate={() => setOpen(false)} />
         </div>
       </SheetContent>
     </Sheet>
