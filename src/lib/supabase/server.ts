@@ -3,6 +3,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { requireSupabaseConfig } from "@/lib/env";
+import type { Database } from "@/types/database";
 
 /**
  * Cliente Supabase para Server Components, Server Actions y Route Handlers.
@@ -12,7 +13,7 @@ export async function createClient() {
   const cookieStore = await cookies();
   const { supabaseUrl, supabasePublishableKey } = requireSupabaseConfig();
 
-  return createServerClient(supabaseUrl, supabasePublishableKey, {
+  return createServerClient<Database>(supabaseUrl, supabasePublishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

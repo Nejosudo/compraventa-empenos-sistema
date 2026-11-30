@@ -1,9 +1,11 @@
 "use client";
 
 import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseConfig } from "@/lib/env";
+import type { Database } from "@/types/database";
 
-let browserClient: ReturnType<typeof createBrowserClient> | null = null;
+let browserClient: SupabaseClient<Database> | null = null;
 
 /**
  * Cliente Supabase para componentes cliente. Úsalo solo para lecturas simples
@@ -16,7 +18,10 @@ export function createClient() {
   }
 
   const { supabaseUrl, supabasePublishableKey } = requireSupabaseConfig();
-  browserClient = createBrowserClient(supabaseUrl, supabasePublishableKey);
+  browserClient = createBrowserClient<Database>(
+    supabaseUrl,
+    supabasePublishableKey,
+  );
 
   return browserClient;
 }

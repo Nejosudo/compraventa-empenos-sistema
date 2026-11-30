@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, requireSupabaseConfig } from "@/lib/env";
+import type { Database } from "@/types/database";
 
 const PUBLIC_PREFIXES = [
   "/login",
@@ -32,7 +33,10 @@ export async function updateSession(request: NextRequest) {
 
   const { supabaseUrl, supabasePublishableKey } = requireSupabaseConfig();
 
-  const supabase = createServerClient(supabaseUrl, supabasePublishableKey, {
+  const supabase = createServerClient<Database>(
+    supabaseUrl,
+    supabasePublishableKey,
+    {
     cookies: {
       getAll() {
         return request.cookies.getAll();
