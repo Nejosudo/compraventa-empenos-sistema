@@ -40,3 +40,16 @@ test("las rutas de clientes e inventario redirigen al login sin sesión", async 
   await page.goto("/inventario");
   await expect(page).toHaveURL(/\/login/);
 });
+
+test("las rutas de caja, compras y ventas redirigen al login sin sesión", async ({
+  page,
+}) => {
+  await page.goto("/caja");
+  await expect(page).toHaveURL(/\/login/);
+
+  await page.goto("/compras");
+  await expect(page).toHaveURL(/\/login/);
+
+  await page.goto("/ventas");
+  await expect(page).toHaveURL(/\/login/);
+});

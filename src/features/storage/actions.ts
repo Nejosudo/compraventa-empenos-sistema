@@ -15,9 +15,20 @@ import {
   type StorageBucket,
 } from "@/lib/storage/paths";
 
-export type EntidadDocumento = "local" | "cliente" | "articulo";
+export type EntidadDocumento =
+  | "local"
+  | "cliente"
+  | "articulo"
+  | "compra"
+  | "venta";
 
-const ENTIDADES: EntidadDocumento[] = ["local", "cliente", "articulo"];
+const ENTIDADES: EntidadDocumento[] = [
+  "local",
+  "cliente",
+  "articulo",
+  "compra",
+  "venta",
+];
 
 function bucketParaEntidad(entidad: EntidadDocumento): StorageBucket {
   return entidad === "articulo" ? "operativo" : LOCAL_DOCUMENTS_BUCKET;
@@ -157,24 +168,45 @@ export async function confirmDocumentAction(input: {
 
   if (entidadTipo !== "local") {
     const supabaseCheck = await createClient();
-    const entidadExiste =
-      entidadTipo === "cliente"
-        ? (
-            await supabaseCheck
-              .from("clientes")
-              .select("id")
-              .eq("id", entidadId)
-              .eq("local_id", localId)
-              .maybeSingle()
-          ).data
-        : (
-            await supabaseCheck
-              .from("articulos")
-              .select("id")
-              .eq("id", entidadId)
-              .eq("local_id", localId)
-              .maybeSingle()
-          ).data;
+    let entidadExiste: { id: string } | null = null;
+
+    if (entidadTipo === "cliente") {
+      entidadExiste = (
+        await supabaseCheck
+          .from("clientes")
+          .select("id")
+          .eq("id", entidadId)
+          .eq("local_id", localId)
+          .maybeSingle()
+      ).data;
+    } else if (entidadTipo === "articulo") {
+      entidadExiste = (
+        await supabaseCheck
+          .from("articulos")
+          .select("id")
+          .eq("id", entidadId)
+          .eq("local_id", localId)
+          .maybeSingle()
+      ).data;
+    } else if (entidadTipo === "compra") {
+      entidadExiste = (
+        await supabaseCheck
+          .from("compras")
+          .select("id")
+          .eq("id", entidadId)
+          .eq("local_id", localId)
+          .maybeSingle()
+      ).data;
+    } else {
+      entidadExiste = (
+        await supabaseCheck
+          .from("ventas")
+          .select("id")
+          .eq("id", entidadId)
+          .eq("local_id", localId)
+          .maybeSingle()
+      ).data;
+    }
 
     if (!entidadExiste) {
       return { ok: false, message: "El registro no existe en tu local." };
@@ -242,6 +274,10 @@ export async function confirmDocumentAction(input: {
     revalidatePath(`/inventario/${entidadId}`);
   } else if (entidadTipo === "cliente") {
     revalidatePath(`/clientes/${entidadId}`);
+  } else if (entidadTipo === "compra") {
+    revalidatePath(`/compras/${entidadId}`);
+  } else if (entidadTipo === "venta") {
+    revalidatePath(`/ventas/${entidadId}`);
   } else {
     revalidatePath("/configuracion");
   }
