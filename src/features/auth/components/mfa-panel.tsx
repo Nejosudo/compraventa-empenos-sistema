@@ -13,6 +13,8 @@ import { createClient } from "@/lib/supabase/client";
 
 type Estado = "cargando" | "enrolar" | "verificar";
 
+const FACTOR_STORAGE_KEY = "compraventa_mfa_factor_id";
+
 export function MfaPanel({
   required,
   mfaHabilitado,
@@ -35,6 +37,11 @@ export function MfaPanel({
 
     async function load() {
       const supabase = createClient();
+      const stored =
+        typeof window !== "undefined"
+          ? window.sessionStorage.getItem(FACTOR_STORAGE_KEY)
+          : null;
+
       const { data, error: listError } = await supabase.auth.mfa.listFactors();
 
       if (!active) {
@@ -43,7 +50,11 @@ export function MfaPanel({
 
       if (listError) {
         setError("No se pudieron consultar tus factores MFA.");
-        setEstado("enrolar");
+        setEstado(stored ? "verificar" : "enrolar");
+        if (stored) {
+          setFactorId(stored);
+          setIntentoPendiente(true);
+        }
         return;
       }
 
@@ -64,10 +75,18 @@ export function MfaPanel({
       if (verified) {
         setFactorId(verified.id);
         setEstado("verificar");
+        window.sessionStorage.removeItem(FACTOR_STORAGE_KEY);
       } else if (unverified) {
         // El usuario ya escaneó el QR pero la página se recargó antes de
         // verificar. Se conserva el factor para que pueda ingresar el código.
         setFactorId(unverified.id);
+        setIntentoPendiente(true);
+        setEstado("verificar");
+        window.sessionStorage.setItem(FACTOR_STORAGE_KEY, unverified.id);
+      } else if (stored) {
+        // Si la lista no lo devuelve pero el navegador conserva el intento,
+        // se muestra el campo para no perder lo escaneado.
+        setFactorId(stored);
         setIntentoPendiente(true);
         setEstado("verificar");
       } else {
@@ -113,6 +132,7 @@ export function MfaPanel({
     setSecret(data.totp.secret);
     setIntentoPendiente(true);
     setEstado("verificar");
+    window.sessionStorage.setItem(FACTOR_STORAGE_KEY, data.id);
   }
 
   async function descartarIntento() {
@@ -142,6 +162,7 @@ export function MfaPanel({
     setCode("");
     setIntentoPendiente(false);
     setEstado("enrolar");
+    window.sessionStorage.removeItem(FACTOR_STORAGE_KEY);
   }
 
   async function verificar(event: React.FormEvent) {
@@ -187,6 +208,7 @@ export function MfaPanel({
       return;
     }
 
+    window.sessionStorage.removeItem(FACTOR_STORAGE_KEY);
     router.replace("/dashboard");
     router.refresh();
   }
