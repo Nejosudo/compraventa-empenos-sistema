@@ -31,6 +31,22 @@ export const compraSchema = articuloSchema.extend({
   idempotency_key: optionalText(200),
 });
 
+export const compraExistenteSchema = z.object({
+  cliente_id: uuidSchema,
+  articulo_id: uuidSchema,
+  precio_compra: z.coerce.number().positive("El precio debe ser positivo."),
+  metodo_pago: z.enum(METODOS_PAGO),
+  referencia: optionalText(120),
+  con_traspaso: z.preprocess((v) => v === "true", z.boolean()),
+  costo_traspaso: z.preprocess(
+    emptyToUndefined,
+    z.coerce.number().min(0).default(0),
+  ),
+  nota_traspaso: optionalText(200),
+  observaciones_compra: optionalText(500),
+  idempotency_key: optionalText(200),
+});
+
 export const inversionSchema = z.object({
   compra_id: uuidSchema,
   tipo: z.string().trim().min(1, "Obligatorio.").max(80),

@@ -51,6 +51,13 @@ export type Database = {
             foreignKeyName: "articulo_bloqueos_articulo_id_fkey";
             columns: ["articulo_id"];
             isOneToOne: true;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "articulo_bloqueos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: true;
             referencedRelation: "vw_articulos_vendibles";
             referencedColumns: ["id"];
           },
@@ -817,6 +824,13 @@ export type Database = {
             foreignKeyName: "checklist_items_articulo_id_fkey";
             columns: ["articulo_id"];
             isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "checklist_items_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
             referencedRelation: "vw_articulos_vendibles";
             referencedColumns: ["id"];
           },
@@ -1368,6 +1382,13 @@ export type Database = {
             foreignKeyName: "compra_inversiones_articulo_id_fkey";
             columns: ["articulo_id"];
             isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "compra_inversiones_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
             referencedRelation: "vw_articulos_vendibles";
             referencedColumns: ["id"];
           },
@@ -1502,6 +1523,13 @@ export type Database = {
             columns: ["articulo_id"];
             isOneToOne: false;
             referencedRelation: "vw_articulos_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "compras_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
             referencedColumns: ["id"];
           },
           {
@@ -2257,6 +2285,13 @@ export type Database = {
             foreignKeyName: "movimientos_inventario_articulo_id_fkey";
             columns: ["articulo_id"];
             isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "movimientos_inventario_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
             referencedRelation: "vw_articulos_vendibles";
             referencedColumns: ["id"];
           },
@@ -2445,6 +2480,13 @@ export type Database = {
             foreignKeyName: "precio_historial_articulo_id_fkey";
             columns: ["articulo_id"];
             isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "precio_historial_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
             referencedRelation: "vw_articulos_vendibles";
             referencedColumns: ["id"];
           },
@@ -2578,6 +2620,13 @@ export type Database = {
             columns: ["articulo_id"];
             isOneToOne: true;
             referencedRelation: "vw_articulos_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vehiculos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: true;
+            referencedRelation: "vw_articulos_comprables";
             referencedColumns: ["id"];
           },
           {
@@ -2834,6 +2883,13 @@ export type Database = {
             foreignKeyName: "ventas_articulo_id_fkey";
             columns: ["articulo_id"];
             isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ventas_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
             referencedRelation: "vw_articulos_vendibles";
             referencedColumns: ["id"];
           },
@@ -2958,6 +3014,70 @@ export type Database = {
           serial?: string | null;
           ubicacion?: string | null;
           updated_at?: string | null;
+          valor_avaluo?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "articulos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "fk_articulos_categoria";
+            columns: ["local_id", "categoria_id"];
+            isOneToOne: false;
+            referencedRelation: "categorias_articulo";
+            referencedColumns: ["local_id", "id"];
+          },
+        ];
+      };
+      vw_articulos_comprables: {
+        Row: {
+          categoria_id: string;
+          codigo_interno: string;
+          descripcion: string;
+          estado: Database["public"]["Enums"]["estado_articulo"];
+          id: string;
+          local_id: string;
+          marca: string | null;
+          modelo: string | null;
+          origen_tipo: string;
+          placa: string | null;
+          precio_venta: number;
+          serial: string | null;
+          valor_avaluo: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          categoria_id?: string | null;
+          codigo_interno?: string | null;
+          descripcion?: string | null;
+          estado?: Database["public"]["Enums"]["estado_articulo"] | null;
+          id?: string | null;
+          local_id?: string | null;
+          marca?: string | null;
+          modelo?: string | null;
+          origen_tipo?: string | null;
+          placa?: string | null;
+          precio_venta?: number | null;
+          serial?: string | null;
+          valor_avaluo?: number | null;
+        };
+        Update: {
+          categoria_id?: string | null;
+          codigo_interno?: string | null;
+          descripcion?: string | null;
+          estado?: Database["public"]["Enums"]["estado_articulo"] | null;
+          id?: string | null;
+          local_id?: string | null;
+          marca?: string | null;
+          modelo?: string | null;
+          origen_tipo?: string | null;
+          placa?: string | null;
+          precio_venta?: number | null;
+          serial?: string | null;
           valor_avaluo?: number | null;
         };
         Relationships: [
@@ -3204,6 +3324,13 @@ export type Database = {
             columns: ["articulo_id"];
             isOneToOne: false;
             referencedRelation: "vw_articulos_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ventas_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
             referencedColumns: ["id"];
           },
           {
@@ -3604,6 +3731,23 @@ export type Database = {
       fn_registrar_compra: {
         Args: {
           p_articulo: Json;
+          p_cliente_id: string;
+          p_con_traspaso?: boolean;
+          p_costo_traspaso?: number;
+          p_fecha_efectiva?: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_nota_traspaso?: string;
+          p_observaciones?: string;
+          p_precio_compra: number;
+          p_referencia?: string;
+          p_soporte_documento_id?: string;
+        };
+        Returns: string;
+      };
+      fn_registrar_compra_existente: {
+        Args: {
+          p_articulo_id: string;
           p_cliente_id: string;
           p_con_traspaso?: boolean;
           p_costo_traspaso?: number;

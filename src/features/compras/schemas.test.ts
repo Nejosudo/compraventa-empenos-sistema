@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  compraExistenteSchema,
   compraSchema,
   inversionSchema,
 } from "@/features/compras/schemas";
@@ -85,5 +86,41 @@ describe("inversionSchema", () => {
     if (result.success) {
       expect(result.data.metodo_pago).toBeUndefined();
     }
+  });
+});
+
+describe("compraExistenteSchema", () => {
+  it("exige el artículo existente y el vendedor", () => {
+    const result = compraExistenteSchema.safeParse({
+      cliente_id: "aaaaaaaa-0000-0000-0000-000000000001",
+      articulo_id: "aaaaaaaa-0000-0000-0000-000000000002",
+      precio_compra: "400000",
+      metodo_pago: "efectivo",
+      referencia: "",
+      con_traspaso: "false",
+      costo_traspaso: "",
+      nota_traspaso: "",
+      observaciones_compra: "",
+      idempotency_key: "compra-existente",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.articulo_id).toBe(
+        "aaaaaaaa-0000-0000-0000-000000000002",
+      );
+      expect(result.data.costo_traspaso).toBe(0);
+    }
+  });
+
+  it("rechaza un artículo vacío", () => {
+    const result = compraExistenteSchema.safeParse({
+      cliente_id: "aaaaaaaa-0000-0000-0000-000000000001",
+      articulo_id: "",
+      precio_compra: "400000",
+      metodo_pago: "efectivo",
+    });
+
+    expect(result.success).toBe(false);
   });
 });

@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createCompraAction } from "@/features/compras/actions";
-import type { ClienteOpcion } from "@/features/compras/queries";
+import type {
+  ArticuloComprable,
+  ClienteOpcion,
+} from "@/features/compras/queries";
 import type { CategoriaItem } from "@/features/inventario/queries";
 import { initialActionState } from "@/lib/action-state";
 import { METODOS_PAGO, METODO_PAGO_LABELS } from "@/lib/pagos";
@@ -17,19 +20,40 @@ const HOY = new Date().toISOString().slice(0, 10);
 export function CompraForm({
   clientes,
   categorias,
+  articulos,
 }: {
   clientes: ClienteOpcion[];
   categorias: CategoriaItem[];
+  articulos: ArticuloComprable[];
 }) {
   const [state, formAction, pending] = useActionState(
     createCompraAction,
     initialActionState,
   );
   const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [modo, setModo] = useState<"nuevo" | "existente">("nuevo");
 
   return (
     <form action={formAction} className="space-y-6" noValidate>
       <input type="hidden" name="idempotency_key" value={idempotencyKey} />
+      <input type="hidden" name="modo" value={modo} />
+
+      <div className="border-border bg-surface-2 flex flex-wrap gap-2 rounded-lg border p-2 text-sm">
+        <button
+          type="button"
+          onClick={() => setModo("nuevo")}
+          className={`rounded-md px-3 py-1.5 ${modo === "nuevo" ? "bg-primary text-primary-foreground" : "text-text-secondary"}`}
+        >
+          Crear artículo nuevo
+        </button>
+        <button
+          type="button"
+          onClick={() => setModo("existente")}
+          className={`rounded-md px-3 py-1.5 ${modo === "existente" ? "bg-primary text-primary-foreground" : "text-text-secondary"}`}
+        >
+          Vincular artículo existente
+        </button>
+      </div>
 
       {state.status === "error" && state.message ? (
         <Alert
@@ -110,9 +134,10 @@ export function CompraForm({
         </div>
       </section>
 
-      <section className="space-y-4 border-t border-border pt-5">
-        <h2 className="text-sm font-semibold">Artículo</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+      {modo === "nuevo" ? (
+        <section className="space-y-4 border-t border-border pt-5">
+          <h2 className="text-sm font-semibold">Artículo nuevo</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="compra_categoria">Categoría</Label>
             <select
@@ -229,7 +254,34 @@ export function CompraForm({
             />
           </div>
         </div>
-      </section>
+        </section>
+      ) : (
+        <section className="space-y-4 border-t border-border pt-5">
+          <h2 className="text-sm font-semibold">Artículo existente</h2>
+          <div className="space-y-2">
+            <Label htmlFor="compra_articulo">Artículo de carga inicial</Label>
+            <select
+              id="compra_articulo"
+              name="articulo_id"
+              required
+              className="border-input h-10 w-full rounded-lg border bg-transparent px-2.5 text-sm"
+            >
+              <option value="">Selecciona un artículo</option>
+              {articulos.map((articulo) => (
+                <option key={articulo.id} value={articulo.id}>
+                  {articulo.codigo_interno} · {articulo.descripcion}
+                  {articulo.serial ? ` · ${articulo.serial}` : ""}
+                  {articulo.placa ? ` · ${articulo.placa}` : ""}
+                </option>
+              ))}
+            </select>
+            <p className="text-text-muted text-xs">
+              Solo aparecen artículos propios disponibles, sin compra confirmada
+              y sin operaciones activas. La compra actualiza su costo y kárdex.
+            </p>
+          </div>
+        </section>
+      )}
 
       <section className="space-y-4 border-t border-border pt-5">
         <h2 className="text-sm font-semibold">Traspaso (si aplica)</h2>
@@ -261,8 +313,9 @@ export function CompraForm({
         </div>
       </section>
 
-      <section className="space-y-4 border-t border-border pt-5">
-        <h2 className="text-sm font-semibold">Vehículo (si aplica)</h2>
+      {modo === "nuevo" ? (
+        <section className="space-y-4 border-t border-border pt-5">
+          <h2 className="text-sm font-semibold">Vehículo (si aplica)</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="compra_veh_tipo">Tipo</Label>
@@ -336,7 +389,8 @@ export function CompraForm({
             Tiene prenda
           </label>
         </div>
-      </section>
+        </section>
+      ) : null}
 
       <section className="space-y-2 border-t border-border pt-5">
         <Label htmlFor="compra_observaciones">Observaciones de la compra</Label>

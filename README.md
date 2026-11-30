@@ -28,7 +28,7 @@ Ya está listo:
   locales, perfiles, roles, RLS, auditoría particionada, consecutivos,
   idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
   `.supabase_sql/`.
-- Tests pgTAP de 17 archivos (233 aserciones) en verde.
+- Tests pgTAP de 18 archivos (244 aserciones) en verde.
 - **UI de administración (spec 002):** locales, usuarios con clave temporal,
   configuración, perfil, MFA TOTP obligatorio y auditoría.
 - **Storage privado (spec 003):** buckets privados, documentos con hash,
@@ -38,10 +38,11 @@ Ya está listo:
   inventario con categorías, artículos, vehículos, fotos, kárdex, ajustes y
   precios; checklists con conteo, diferencias y acta.
 - **Caja, compras y ventas (spec 005):** apertura y cierre de caja, gastos,
-  compras con inversiones y costo, ventas de contado con pagos, factura interna,
-  entrega con acta y anulación no entregada.
+  compras con artículo nuevo o vinculado a carga inicial, inversiones y costo,
+  ventas de contado con pagos, factura interna, entrega con acta y anulación no
+  entregada.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 65 tests unitarios y 6 E2E de humo con Playwright.
+- 67 tests unitarios y 6 E2E de humo con Playwright.
 
 **F1 completo.** **F2 caja, compras y ventas completa**, pendiente UAT formal.
 Después: financiamiento, reservas, reportes, nómina y dashboard. Cuando el

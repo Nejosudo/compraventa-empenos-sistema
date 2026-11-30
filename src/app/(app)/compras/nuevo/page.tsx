@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CompraForm } from "@/features/compras/components/compra-form";
 import {
+  getArticulosComprables,
   getClientesOpciones,
 } from "@/features/compras/queries";
 import { getCategorias } from "@/features/inventario/queries";
@@ -20,9 +21,10 @@ export default async function NuevaCompraPage() {
     notFound();
   }
 
-  const [clientes, { categorias }] = await Promise.all([
+  const [clientes, { categorias }, articulos] = await Promise.all([
     getClientesOpciones(),
     getCategorias(),
+    getArticulosComprables(),
   ]);
 
   return (
@@ -59,7 +61,11 @@ export default async function NuevaCompraPage() {
 
       <Card className="ring-border">
         <CardContent>
-          <CompraForm clientes={clientes} categorias={categorias} />
+          <CompraForm
+            clientes={clientes}
+            categorias={categorias}
+            articulos={articulos}
+          />
         </CardContent>
       </Card>
     </div>

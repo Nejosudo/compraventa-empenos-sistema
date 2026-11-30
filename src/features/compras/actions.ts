@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation";
 import {
   anularCompraSchema,
+  compraExistenteSchema,
   compraSchema,
   inversionSchema,
 } from "./schemas";
@@ -36,6 +37,61 @@ export async function createCompraAction(
   formData: FormData,
 ): Promise<ActionState> {
   await requireComprasAccess();
+  const modo = formData.get("modo") === "existente" ? "existente" : "nuevo";
+
+  if (modo === "existente") {
+    const parsed = compraExistenteSchema.safeParse({
+      cliente_id: formData.get("cliente_id"),
+      articulo_id: formData.get("articulo_id"),
+      precio_compra: formData.get("precio_compra"),
+      metodo_pago: formData.get("metodo_pago"),
+      referencia: formData.get("referencia"),
+      con_traspaso: formData.get("con_traspaso"),
+      costo_traspaso: formData.get("costo_traspaso"),
+      nota_traspaso: formData.get("nota_traspaso"),
+      observaciones_compra: formData.get("observaciones_compra"),
+      idempotency_key: formData.get("idempotency_key"),
+    });
+
+    if (!parsed.success) {
+      return {
+        status: "error",
+        message: "Revisa los datos de la compra.",
+        fields: fieldErrors(parsed.error),
+      };
+    }
+
+    const supabase = await createClient();
+    const { data: compraId, error } = await supabase.rpc(
+      "fn_registrar_compra_existente",
+      {
+        p_cliente_id: parsed.data.cliente_id,
+        p_articulo_id: parsed.data.articulo_id,
+        p_precio_compra: parsed.data.precio_compra,
+        p_metodo_pago: parsed.data.metodo_pago,
+        p_referencia: parsed.data.referencia,
+        p_con_traspaso: parsed.data.con_traspaso,
+        p_costo_traspaso: parsed.data.costo_traspaso,
+        p_nota_traspaso: parsed.data.nota_traspaso,
+        p_observaciones: parsed.data.observaciones_compra,
+        p_idempotency_key: parsed.data.idempotency_key,
+      },
+    );
+
+    if (error || !compraId) {
+      return {
+        status: "error",
+        message: error ? mensajeRpc(error) : "No se pudo registrar la compra.",
+      };
+    }
+
+    revalidatePath("/compras");
+    revalidatePath("/inventario");
+    revalidatePath("/caja");
+    revalidatePath("/auditoria");
+    redirect(`/compras/${compraId}`);
+  }
+
   const parsed = compraSchema.safeParse({
     cliente_id: formData.get("cliente_id"),
     precio_compra: formData.get("precio_compra"),

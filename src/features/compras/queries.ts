@@ -36,6 +36,32 @@ export async function getClientesOpciones(): Promise<ClienteOpcion[]> {
   return data ?? [];
 }
 
+export type ArticuloComprable = {
+  id: string;
+  codigo_interno: string;
+  descripcion: string;
+  marca: string | null;
+  modelo: string | null;
+  serial: string | null;
+  placa: string | null;
+  estado: string;
+  origen_tipo: string;
+  precio_venta: number;
+  valor_avaluo: number;
+};
+
+export async function getArticulosComprables(): Promise<ArticuloComprable[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("vw_articulos_comprables")
+    .select(
+      "id, codigo_interno, descripcion, marca, modelo, serial, placa, estado, origen_tipo, precio_venta, valor_avaluo",
+    )
+    .order("descripcion");
+
+  return data ?? [];
+}
+
 export async function getCompras(filters: { q?: string; page: number }) {
   const ctx = await requireProfile();
   const supabase = await createClient();
