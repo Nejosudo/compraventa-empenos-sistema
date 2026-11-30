@@ -19,13 +19,21 @@ const MIME_EXTENSIONS: Record<string, string> = {
   "image/webp": "webp",
   "text/csv": "csv",
   "application/zip": "zip",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    "docx",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
   "application/vnd.ms-excel": "xls",
 };
 
 const ALLOWED_BY_BUCKET: Record<StorageBucket, string[]> = {
   operativo: ["application/pdf", "image/jpeg", "image/png", "image/webp"],
-  sensible: ["application/pdf", "image/jpeg", "image/png", "image/webp"],
+  sensible: [
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ],
   contratos: ["application/pdf"],
   facturas: ["application/pdf"],
   importaciones: [

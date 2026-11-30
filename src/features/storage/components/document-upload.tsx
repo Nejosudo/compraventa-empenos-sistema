@@ -138,7 +138,7 @@ export function DocumentUpload() {
         <Input
           ref={inputRef}
           type="file"
-          accept=".pdf,image/jpeg,image/png,image/webp"
+          accept=".pdf,.docx,image/jpeg,image/png,image/webp"
           onChange={(event) => {
             setFile(event.target.files?.[0] ?? null);
             setSuccess(null);
@@ -162,7 +162,7 @@ export function DocumentUpload() {
       </div>
 
       <p className="text-text-muted text-xs">
-        PDF, JPG, PNG o WebP. Máximo 10 MB. Las imágenes se comprimen
+        PDF, DOCX, JPG, PNG o WebP. Máximo 10 MB. Las imágenes se comprimen
         automáticamente a WebP (&lt; 500 KB).
         {file ? ` Archivo: ${file.name} (${formatBytes(file.size)}).` : ""}
       </p>

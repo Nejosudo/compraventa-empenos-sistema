@@ -38,7 +38,23 @@ describe("storage paths", () => {
   it("valida MIME por bucket", () => {
     expect(isAllowedMime("sensible", "application/pdf")).toBe(true);
     expect(isAllowedMime("sensible", "image/webp")).toBe(true);
+    expect(
+      isAllowedMime(
+        "sensible",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      ),
+    ).toBe(true);
     expect(isAllowedMime("contratos", "image/webp")).toBe(false);
+  });
+
+  it("construye una ruta DOCX", () => {
+    const path = buildDocumentPath({
+      localId: LOCAL,
+      entidadId: LOCAL,
+      mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+
+    expect(path.endsWith(".docx")).toBe(true);
   });
 
   it("detecta rutas de otro local o con traversal", () => {

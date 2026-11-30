@@ -72,6 +72,7 @@ export async function getAuditoria(filters: AuditoriaFilters) {
         | "anulacion"
         | "login"
         | "logout"
+        | "download"
         | "export"
         | "import"
         | "print"

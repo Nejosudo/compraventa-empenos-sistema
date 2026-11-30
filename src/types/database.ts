@@ -867,7 +867,8 @@ export type Database = {
         | "import"
         | "print"
         | "view"
-        | "job";
+        | "job"
+        | "download";
       estado_local: "activo" | "suspendido" | "archivado";
       rol_usuario: "superadmin" | "administrador" | "colaborador" | "auditor";
     };
@@ -1009,6 +1010,7 @@ export const Constants = {
         "print",
         "view",
         "job",
+        "download",
       ],
       estado_local: ["activo", "suspendido", "archivado"],
       rol_usuario: ["superadmin", "administrador", "colaborador", "auditor"],

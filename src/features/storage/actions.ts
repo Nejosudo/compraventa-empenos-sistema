@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdminLocal, requireAdminOrSuperadmin } from "@/lib/auth/guards";
+import { requireAdminLocal } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatBytes } from "@/lib/format";
@@ -45,7 +45,7 @@ export async function createUploadTargetAction(input: {
   if (!isAllowedMime(LOCAL_DOCUMENTS_BUCKET, input.mime)) {
     return {
       ok: false,
-      message: "Solo se permiten PDF, JPG, PNG o WebP.",
+      message: "Solo se permiten PDF, DOCX, JPG, PNG o WebP.",
     };
   }
 
@@ -154,35 +154,4 @@ export async function confirmDocumentAction(input: {
     ok: true,
     message: `Documento guardado (${formatBytes(validated.size)}).`,
   };
-}
-
-export async function getDocumentDownloadUrlAction(
-  documentoId: string,
-): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
-  await requireAdminOrSuperadmin();
-  const supabase = await createClient();
-  const { data: documento, error } = await supabase
-    .from("documentos")
-    .select("id, storage_path")
-    .eq("id", documentoId)
-    .maybeSingle();
-
-  if (error || !documento) {
-    return { ok: false, message: "El documento no existe o no tienes acceso." };
-  }
-
-  const admin = createAdminClient();
-  const { data, error: signError } = await admin.storage
-    .from(LOCAL_DOCUMENTS_BUCKET)
-    .createSignedUrl(documento.storage_path, 60);
-
-  if (signError || !data?.signedUrl) {
-    return { ok: false, message: "No se pudo generar el enlace de descarga." };
-  }
-
-  await supabase.rpc("fn_registrar_descarga", {
-    p_documento_id: documentoId,
-  });
-
-  return { ok: true, url: data.signedUrl };
 }

@@ -28,13 +28,14 @@ Ya está listo:
   locales, perfiles, roles, RLS, auditoría particionada, consecutivos,
   idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
   `.supabase_sql/`.
-- Tests pgTAP de 11 archivos (96 aserciones) en verde.
+- Tests pgTAP de 11 archivos (97 aserciones) en verde.
 - **UI de administración (spec 002):** locales, usuarios con clave temporal,
   configuración, perfil, MFA TOTP obligatorio y auditoría.
 - **Storage privado (spec 003):** buckets privados, documentos con hash,
-  subida firmada, compresión de imágenes y descarga de 60 s.
+  subida firmada, compresión de imágenes, DOCX y descarga de 60 s en pestaña
+  nueva.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 33 tests unitarios y 4 E2E de humo con Playwright.
+- 34 tests unitarios y 4 E2E de humo con Playwright.
 
 **F1 completo**, pendiente UAT formal y pulido visual. Siguiente: **F2**
 (clientes, inventario, compras, ventas, caja). Los specs viven localmente en
