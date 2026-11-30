@@ -28,15 +28,17 @@ Ya está listo:
   locales, perfiles, roles, RLS, auditoría particionada, consecutivos,
   idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
   `.supabase_sql/`.
-- Tests pgTAP de AC-01 a AC-16 en verde.
+- Tests pgTAP de 10 archivos (88 aserciones) en verde.
 - **UI de administración (spec 002):** locales, usuarios con clave temporal,
   configuración, perfil, MFA TOTP obligatorio y auditoría.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 26 tests unitarios y 4 E2E de humo con Playwright.
+- 27 tests unitarios y 4 E2E de humo con Playwright.
 
-Pendiente en F1: activar el hook, probar login/MFA reales en navegador y
-storage. Los specs viven localmente en `Documentation/specs/` (ignorados por
-git).
+Pendiente en F1: **storage privado**. Después inicia F2 (clientes, inventario,
+compras, ventas, caja). Los specs viven localmente en `Documentation/specs/`
+(ignorados por git). Cuando el proyecto supere ~70 %, se hará una revisión de
+pulido visual/frontend usando `find-skills` para encontrar skills de diseño
+verificadas.
 
 ## Requisitos
 
