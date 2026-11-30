@@ -28,6 +28,7 @@ export function MfaPanel({
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [intentoPendiente, setIntentoPendiente] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -46,12 +47,28 @@ export function MfaPanel({
         return;
       }
 
-      const verified = data?.totp?.find(
+      const totpFactors =
+        data?.totp && data.totp.length > 0
+          ? data.totp
+          : (data?.all ?? []).filter(
+              (factor) => factor.factor_type === "totp",
+            );
+
+      const verified = totpFactors.find(
         (factor) => factor.status === "verified",
+      );
+      const unverified = totpFactors.find(
+        (factor) => factor.status === "unverified",
       );
 
       if (verified) {
         setFactorId(verified.id);
+        setEstado("verificar");
+      } else if (unverified) {
+        // El usuario ya escaneó el QR pero la página se recargó antes de
+        // verificar. Se conserva el factor para que pueda ingresar el código.
+        setFactorId(unverified.id);
+        setIntentoPendiente(true);
         setEstado("verificar");
       } else {
         setEstado("enrolar");
@@ -94,7 +111,37 @@ export function MfaPanel({
     setFactorId(data.id);
     setQr(data.totp.qr_code);
     setSecret(data.totp.secret);
+    setIntentoPendiente(true);
     setEstado("verificar");
+  }
+
+  async function descartarIntento() {
+    if (!factorId) {
+      setEstado("enrolar");
+      return;
+    }
+
+    setBusy(true);
+    setError(null);
+
+    const supabase = createClient();
+    const { error: unenrollError } = await supabase.auth.mfa.unenroll({
+      factorId,
+    });
+
+    setBusy(false);
+
+    if (unenrollError) {
+      setError("No se pudo descartar el intento. Intenta de nuevo.");
+      return;
+    }
+
+    setFactorId(null);
+    setQr(null);
+    setSecret(null);
+    setCode("");
+    setIntentoPendiente(false);
+    setEstado("enrolar");
   }
 
   async function verificar(event: React.FormEvent) {
@@ -257,6 +304,24 @@ export function MfaPanel({
             ) : null}
             {busy ? "Verificando…" : "Verificar y continuar"}
           </Button>
+
+          {intentoPendiente && !qr ? (
+            <div className="space-y-2 border-t border-border pt-3">
+              <p className="text-xs text-text-muted">
+                Si ya escaneaste el código, usa el de tu aplicación. Si no, puedes
+                descartar este intento y generar un QR nuevo.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={descartarIntento}
+                disabled={busy}
+              >
+                Generar un QR nuevo
+              </Button>
+            </div>
+          ) : null}
         </form>
       ) : null}
 
