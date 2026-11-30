@@ -24,13 +24,14 @@ Ya está listo:
 - Shell de la aplicación: sidebar, topbar, menú por permisos y estados vacíos.
 - Página de estado del sistema con comprobaciones reales.
 - Vitest configurado con pruebas de dinero, fechas, redirecciones y esquemas.
-- **Fundación de datos F1** escrita en `.supabase_sql/`: locales, perfiles,
-  roles, RLS, auditoría particionada, consecutivos, idempotencia, RPC de
-  administración, hook de claims, bootstrap y seeds.
-- Tests pgTAP en `.supabase_sql/tests/`.
+- **Fundación de datos F1 aplicada y verificada en Supabase (2026-11-29):**
+  locales, perfiles, roles, RLS, auditoría particionada, consecutivos,
+  idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
+  `.supabase_sql/`.
+- Tests pgTAP de AC-01 a AC-16 en verde.
 
-Pendiente en F1: aplicar el esquema en un proyecto Supabase, verificar los
-tests SQL, storage, MFA y la UI de administración. El spec vive localmente en
+Pendiente en F1: activar el hook, crear el primer superadministrador, storage,
+MFA y la UI de administración. El spec vive localmente en
 `Documentation/specs/001-fundacion-datos-f1` (ignorado por git).
 
 ## Requisitos
