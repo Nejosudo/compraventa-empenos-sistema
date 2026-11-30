@@ -59,6 +59,7 @@ muestra las instrucciones de configuración en lugar de fallar.
 | `NEXT_PUBLIC_SUPABASE_URL`             | Público       | URL del proyecto Supabase             |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Público       | Clave publicable (`sb_publishable_…`) |
 | `SUPABASE_SECRET_KEY`                  | Solo servidor | Jobs y tareas administrativas         |
+| `SUPABASE_DB_URL`                      | Solo local    | Generar `types/database.ts`           |
 | `NEXT_PUBLIC_SITE_URL`                 | Público       | Enlaces de recuperación de contraseña |
 | `NEXT_PUBLIC_APP_NAME`                 | Público       | Nombre visible                        |
 
@@ -66,16 +67,17 @@ La clave secreta **nunca** lleva prefijo `NEXT_PUBLIC_`.
 
 ## Comandos
 
-| Comando           | Qué hace               |
-| ----------------- | ---------------------- |
-| `pnpm dev`        | Servidor de desarrollo |
-| `pnpm build`      | Build de producción    |
-| `pnpm start`      | Servidor de producción |
-| `pnpm lint`       | ESLint                 |
-| `pnpm typecheck`  | TypeScript sin emitir  |
-| `pnpm test`       | Vitest (una corrida)   |
-| `pnpm test:watch` | Vitest en modo watch   |
-| `pnpm check`      | Lint + tipos + pruebas |
+| Comando           | Qué hace                       |
+| ----------------- | ------------------------------ |
+| `pnpm dev`        | Servidor de desarrollo         |
+| `pnpm build`      | Build de producción            |
+| `pnpm start`      | Servidor de producción         |
+| `pnpm lint`       | ESLint                         |
+| `pnpm typecheck`  | TypeScript sin emitir          |
+| `pnpm test`       | Vitest (una corrida)           |
+| `pnpm test:watch` | Vitest en modo watch           |
+| `pnpm check`      | Lint + tipos + pruebas         |
+| `pnpm db:types`   | Regenera los tipos de Supabase |
 
 ## Estructura
 
