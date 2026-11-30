@@ -37,11 +37,11 @@ Ya está listo:
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
 - 34 tests unitarios y 4 E2E de humo con Playwright.
 
-**F1 completo**, pendiente UAT formal y pulido visual. Siguiente: **F2**
-(clientes, inventario, compras, ventas, caja). Los specs viven localmente en
-`Documentation/specs/` (ignorados por git). Cuando el proyecto supere ~70 %, se
-hará una revisión de pulido visual/frontend usando `find-skills` para encontrar
-skills de diseño verificadas.
+**F1 completo**, pendiente UAT formal y pulido visual. **F2 iniciado:** spec 004
+de clientes e inventario en draft (local, no versionado). Después: compras,
+ventas y caja. Cuando el proyecto supere ~70 %, se hará una revisión de pulido
+visual/frontend usando `find-skills` para encontrar skills de diseño
+verificadas.
 
 ## Requisitos
 
