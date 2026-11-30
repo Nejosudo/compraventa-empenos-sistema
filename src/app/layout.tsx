@@ -44,7 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es-CO"
       className={`${inter.variable} ${jetbrainsMono.variable} ${sourceSerif.variable} h-full`}
     >
-      <body className="flex min-h-dvh flex-col">
+      {/* Las extensiones del navegador agregan atributos al body; no son parte
+          del HTML del servidor. Evita el warning de hidratación. */}
+      <body className="flex min-h-dvh flex-col" suppressHydrationWarning>
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
         <Toaster position="top-right" richColors closeButton />
       </body>

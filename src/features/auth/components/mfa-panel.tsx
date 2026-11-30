@@ -165,7 +165,7 @@ export function MfaPanel({
         </Alert>
       ) : null}
 
-      {estado === "enrolar" ? (
+      {qr || secret ? (
         <div className="space-y-4">
           <div className="border-info-border bg-info-surface text-info flex gap-3 rounded-lg border p-3 text-sm">
             <ShieldCheck
@@ -173,43 +173,66 @@ export function MfaPanel({
               aria-hidden="true"
             />
             <p>
-              Usa Google Authenticator, Authy o 1Password. Escanea el código y
-              guarda el secreto en un lugar seguro.
+              Escanea el QR con Google Authenticator, Authy o 1Password. Si no
+              puedes escanearlo, usa el secreto manual.
             </p>
           </div>
 
           {qr ? (
-            <div className="space-y-4">
-              <div className="border-border flex justify-center rounded-xl border bg-white p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={qr}
-                  alt="Código QR para configurar MFA"
-                  className="size-48"
-                />
-              </div>
-              <div className="space-y-1">
-                <p className="text-text-muted text-xs">Secreto manual</p>
-                <code className="bg-surface-2 block rounded-lg p-2 font-mono text-xs break-all">
-                  {secret}
-                </code>
-              </div>
+            <div className="border-border flex justify-center rounded-xl border bg-white p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={qr}
+                alt="Código QR para configurar MFA"
+                className="size-48"
+              />
             </div>
-          ) : (
-            <Button
-              type="button"
-              className="h-10 w-full"
-              onClick={enrolar}
-              disabled={busy}
-            >
-              {busy ? "Preparando…" : "Configurar MFA"}
-            </Button>
-          )}
+          ) : null}
+
+          {secret ? (
+            <div className="space-y-1">
+              <p className="text-text-muted text-xs">Secreto manual</p>
+              <code className="bg-surface-2 block rounded-lg p-2 font-mono text-xs break-all">
+                {secret}
+              </code>
+              <p className="text-text-muted text-xs">
+                En Google Authenticator elige “Introducir clave de
+                configuración” y pega este secreto.
+              </p>
+            </div>
+          ) : null}
+        </div>
+      ) : estado === "enrolar" ? (
+        <div className="space-y-4">
+          <div className="border-info-border bg-info-surface text-info flex gap-3 rounded-lg border p-3 text-sm">
+            <ShieldCheck
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <p>
+              Usa Google Authenticator, Authy o 1Password. Al continuar verás el
+              QR y el secreto manual.
+            </p>
+          </div>
+
+          <Button
+            type="button"
+            className="h-10 w-full"
+            onClick={enrolar}
+            disabled={busy}
+          >
+            {busy ? "Preparando…" : "Configurar MFA"}
+          </Button>
         </div>
       ) : null}
 
       {estado === "verificar" ? (
         <form onSubmit={verificar} className="space-y-4">
+          <p className="text-text-secondary text-sm">
+            {qr
+              ? "Escanea el QR o usa el secreto y escribe el código de 6 dígitos que muestra la app."
+              : "Abre tu aplicación autenticadora y escribe el código de 6 dígitos."}
+          </p>
           <div className="space-y-2">
             <Label htmlFor="mfa-code">Código de verificación</Label>
             <Input
