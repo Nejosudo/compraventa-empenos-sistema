@@ -2340,6 +2340,150 @@ export type Database = {
           },
         ];
       };
+      nomina_pago_conceptos: {
+        Row: {
+          concepto: string;
+          id: string;
+          local_id: string;
+          monto: number;
+          pago_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          concepto: string;
+          id?: string;
+          local_id: string;
+          monto: number;
+          pago_id: string;
+        };
+        Update: {
+          concepto?: string;
+          id?: string;
+          local_id?: string;
+          monto?: number;
+          pago_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "nomina_pago_conceptos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "nomina_pago_conceptos_pago_id_fkey";
+            columns: ["pago_id"];
+            isOneToOne: false;
+            referencedRelation: "nomina_pagos";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      nomina_pagos: {
+        Row: {
+          anulado_en: string | null;
+          anulado_por: string | null;
+          caja_movimiento_id: string | null;
+          comprobante_documento_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          estado: string;
+          fecha_efectiva: string;
+          id: string;
+          idempotency_key: string | null;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto_total: number;
+          motivo_anulacion: string | null;
+          periodo_fin: string;
+          periodo_inicio: string;
+          trabajador_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          caja_movimiento_id?: string | null;
+          comprobante_documento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          estado?: string;
+          fecha_efectiva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto_total: number;
+          motivo_anulacion?: string | null;
+          periodo_fin: string;
+          periodo_inicio: string;
+          trabajador_id: string;
+        };
+        Update: {
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          caja_movimiento_id?: string | null;
+          comprobante_documento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          estado?: string;
+          fecha_efectiva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id?: string;
+          metodo_pago?: Database["public"]["Enums"]["metodo_pago"];
+          monto_total?: number;
+          motivo_anulacion?: string | null;
+          periodo_fin?: string;
+          periodo_inicio?: string;
+          trabajador_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "nomina_pagos_anulado_por_fkey";
+            columns: ["anulado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "nomina_pagos_caja_movimiento_id_fkey";
+            columns: ["caja_movimiento_id"];
+            isOneToOne: false;
+            referencedRelation: "caja_movimientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "nomina_pagos_comprobante_documento_id_fkey";
+            columns: ["comprobante_documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "nomina_pagos_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "nomina_pagos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "nomina_pagos_trabajador_id_fkey";
+            columns: ["trabajador_id"];
+            isOneToOne: false;
+            referencedRelation: "trabajadores";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       parametros_local: {
         Row: {
           clave: string;
@@ -2863,6 +3007,61 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "tipos_gasto_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      trabajadores: {
+        Row: {
+          activo: boolean;
+          cargo: string | null;
+          created_at: string;
+          created_by: string | null;
+          documento: string | null;
+          id: string;
+          local_id: string;
+          nombre: string;
+          salario_base: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activo?: boolean;
+          cargo?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          documento?: string | null;
+          id?: string;
+          local_id: string;
+          nombre: string;
+          salario_base?: number;
+          updated_at?: string;
+        };
+        Update: {
+          activo?: boolean;
+          cargo?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          documento?: string | null;
+          id?: string;
+          local_id?: string;
+          nombre?: string;
+          salario_base?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "trabajadores_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "trabajadores_local_id_fkey";
             columns: ["local_id"];
             isOneToOne: false;
             referencedRelation: "locales";
@@ -3839,6 +4038,17 @@ export type Database = {
         Args: { p_articulo_id: string; p_motivo?: string; p_precio: number };
         Returns: undefined;
       };
+      fn_actualizar_trabajador: {
+        Args: {
+          p_activo?: boolean;
+          p_cargo?: string;
+          p_documento?: string;
+          p_nombre?: string;
+          p_salario_base?: number;
+          p_trabajador_id: string;
+        };
+        Returns: undefined;
+      };
       fn_actualizar_vehiculo: {
         Args: {
           p_articulo_id: string;
@@ -3910,6 +4120,10 @@ export type Database = {
       };
       fn_anular_gasto: {
         Args: { p_gasto_id: string; p_motivo: string };
+        Returns: undefined;
+      };
+      fn_anular_pago_nomina: {
+        Args: { p_motivo: string; p_pago_id: string };
         Returns: undefined;
       };
       fn_anular_venta: {
@@ -4108,6 +4322,15 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_crear_trabajador: {
+        Args: {
+          p_cargo?: string;
+          p_documento?: string;
+          p_nombre: string;
+          p_salario_base?: number;
+        };
+        Returns: string;
+      };
       fn_extender_reserva: {
         Args: { p_motivo: string; p_nueva_fecha: string; p_reserva_id: string };
         Returns: undefined;
@@ -4241,6 +4464,19 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_registrar_pago_nomina: {
+        Args: {
+          p_comprobante_documento_id?: string;
+          p_conceptos: Json;
+          p_fecha_efectiva?: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_periodo_fin: string;
+          p_periodo_inicio: string;
+          p_trabajador_id: string;
+        };
+        Returns: string;
+      };
       fn_registrar_venta: {
         Args: {
           p_articulo_id: string;
@@ -4332,6 +4568,11 @@ export type Database = {
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_superadmin: { Args: Record<PropertyKey, never>; Returns: boolean };
       rpc_caja_actual: { Args: Record<PropertyKey, never>; Returns: Json };
+      rpc_dashboard_local: { Args: Record<PropertyKey, never>; Returns: Json };
+      rpc_reporte_periodo: {
+        Args: { p_desde: string; p_hasta: string };
+        Returns: Json;
+      };
     };
     Enums: {
       accion_auditoria:

@@ -1,7 +1,9 @@
 import {
+  BarChart3,
   Boxes,
   CalendarClock,
   ClipboardList,
+  HandCoins,
   LayoutDashboard,
   ReceiptText,
   Settings2,
@@ -99,6 +101,18 @@ export const navigation: NavGroup[] = [
         href: "/inventario/categorias",
         label: "Categorías",
         icon: Tags,
+        roles: ["administrador"],
+      },
+      {
+        href: "/reportes",
+        label: "Reportes",
+        icon: BarChart3,
+        roles: ["administrador"],
+      },
+      {
+        href: "/nomina",
+        label: "Nómina",
+        icon: HandCoins,
         roles: ["administrador"],
       },
       {
