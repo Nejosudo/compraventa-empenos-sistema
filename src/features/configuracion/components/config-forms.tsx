@@ -74,6 +74,10 @@ const PARAM_META: Record<
     help: "Margen mínimo esperado al vender un artículo.",
     unit: "%",
   },
+  politica_reserva_vencida: {
+    label: "Política de reserva vencida",
+    help: "Qué pasa con el abono al vencer o cancelar: retener, devolver o acreditar.",
+  },
   mora_financiamiento: {
     label: "Mora de financiamiento",
     help: "Porcentaje mensual de mora para cuotas de financiamiento.",
