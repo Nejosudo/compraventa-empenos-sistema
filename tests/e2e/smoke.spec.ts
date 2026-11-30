@@ -30,3 +30,13 @@ test("la página de login muestra el formulario", async ({ page }) => {
   await expect(page.getByLabel("Contraseña", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Ingresar" })).toBeVisible();
 });
+
+test("las rutas de clientes e inventario redirigen al login sin sesión", async ({
+  page,
+}) => {
+  await page.goto("/clientes");
+  await expect(page).toHaveURL(/\/login/);
+
+  await page.goto("/inventario");
+  await expect(page).toHaveURL(/\/login/);
+});

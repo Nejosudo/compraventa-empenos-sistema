@@ -10,19 +10,34 @@ import { Input } from "@/components/ui/input";
 import {
   confirmDocumentAction,
   createUploadTargetAction,
+  type EntidadDocumento,
 } from "@/features/storage/actions";
 import { formatBytes } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 
 const MAX_SIZE = 10 * 1024 * 1024;
 
-export function DocumentUpload() {
+export function DocumentUpload({
+  entidadTipo = "local",
+  entidadId,
+  soloImagen = false,
+  titulo = "documento",
+}: {
+  entidadTipo?: EntidadDocumento;
+  entidadId?: string;
+  soloImagen?: boolean;
+  titulo?: string;
+}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const accept = soloImagen
+    ? "image/jpeg,image/png,image/webp"
+    : ".pdf,.docx,image/jpeg,image/png,image/webp";
 
   async function subir() {
     if (!file) {
@@ -63,10 +78,18 @@ export function DocumentUpload() {
       return;
     }
 
+    if (soloImagen && !uploadFile.type.startsWith("image/")) {
+      setBusy(false);
+      setError("Selecciona una imagen JPG, PNG o WebP.");
+      return;
+    }
+
     const target = await createUploadTargetAction({
       nombre: uploadFile.name,
       mime: uploadFile.type,
       size: uploadFile.size,
+      entidadTipo,
+      entidadId,
     });
 
     if (!target.ok) {
@@ -94,6 +117,8 @@ export function DocumentUpload() {
       path: target.path,
       nombre: uploadFile.name,
       mime: uploadFile.type,
+      entidadTipo,
+      entidadId,
     });
 
     setBusy(false);
@@ -120,14 +145,14 @@ export function DocumentUpload() {
           variant="destructive"
           className="border-danger-border bg-danger-surface"
         >
-          <AlertTitle>No pudimos subir el documento</AlertTitle>
+          <AlertTitle>No pudimos subir el archivo</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
 
       {success ? (
         <Alert className="border-success-border bg-success-surface text-success">
-          <AlertTitle>Documento cargado</AlertTitle>
+          <AlertTitle>Archivo cargado</AlertTitle>
           <AlertDescription className="text-success">
             {success}
           </AlertDescription>
@@ -138,7 +163,7 @@ export function DocumentUpload() {
         <Input
           ref={inputRef}
           type="file"
-          accept=".pdf,.docx,image/jpeg,image/png,image/webp"
+          accept={accept}
           onChange={(event) => {
             setFile(event.target.files?.[0] ?? null);
             setSuccess(null);
@@ -157,13 +182,14 @@ export function DocumentUpload() {
           ) : (
             <Upload aria-hidden="true" />
           )}
-          {busy ? "Subiendo…" : "Subir documento"}
+          {busy ? "Subiendo…" : `Subir ${titulo}`}
         </Button>
       </div>
 
       <p className="text-text-muted text-xs">
-        PDF, DOCX, JPG, PNG o WebP. Máximo 10 MB. Las imágenes se comprimen
-        automáticamente a WebP (&lt; 500 KB).
+        {soloImagen
+          ? "JPG, PNG o WebP. Máximo 10 MB. Las imágenes se comprimen automáticamente a WebP (< 500 KB)."
+          : "PDF, DOCX, JPG, PNG o WebP. Máximo 10 MB. Las imágenes se comprimen automáticamente a WebP (< 500 KB)."}
         {file ? ` Archivo: ${file.name} (${formatBytes(file.size)}).` : ""}
       </p>
     </div>

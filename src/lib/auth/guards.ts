@@ -59,3 +59,7 @@ export async function requireAdminOrSuperadmin(): Promise<AuthContext> {
 export async function requireAuditAccess(): Promise<AuthContext> {
   return requireRole(["administrador", "superadmin", "auditor"]);
 }
+
+export async function requireInventarioAccess(): Promise<AuthContext> {
+  return requireRole(["administrador", "colaborador"]);
+}

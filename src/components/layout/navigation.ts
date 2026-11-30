@@ -1,8 +1,10 @@
 import {
+  Boxes,
   ClipboardList,
   LayoutDashboard,
   Settings2,
   ShieldCheck,
+  Tags,
   UserRound,
   Users,
   type LucideIcon,
@@ -46,8 +48,31 @@ export const navigation: NavGroup[] = [
     ],
   },
   {
+    label: "Operación",
+    items: [
+      {
+        href: "/clientes",
+        label: "Clientes",
+        icon: Users,
+        roles: ["administrador", "colaborador"],
+      },
+      {
+        href: "/inventario",
+        label: "Inventario",
+        icon: Boxes,
+        roles: ["administrador", "colaborador"],
+      },
+    ],
+  },
+  {
     label: "Administración",
     items: [
+      {
+        href: "/inventario/categorias",
+        label: "Categorías",
+        icon: Tags,
+        roles: ["administrador"],
+      },
       {
         href: "/usuarios",
         label: "Usuarios",

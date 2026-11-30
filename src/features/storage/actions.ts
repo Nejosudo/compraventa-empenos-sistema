@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdminLocal } from "@/lib/auth/guards";
+import { requireProfile } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { formatBytes } from "@/lib/format";
@@ -15,6 +15,22 @@ import {
   type StorageBucket,
 } from "@/lib/storage/paths";
 
+export type EntidadDocumento = "local" | "cliente" | "articulo";
+
+const ENTIDADES: EntidadDocumento[] = ["local", "cliente", "articulo"];
+
+function bucketParaEntidad(entidad: EntidadDocumento): StorageBucket {
+  return entidad === "articulo" ? "operativo" : LOCAL_DOCUMENTS_BUCKET;
+}
+
+function carpetaParaEntidad(entidad: EntidadDocumento): string {
+  return entidad === "articulo" ? "articulos" : "documentos";
+}
+
+function esEntidadValida(value: string): value is EntidadDocumento {
+  return (ENTIDADES as string[]).includes(value);
+}
+
 export type UploadTargetResult =
   | { ok: true; bucket: StorageBucket; path: string; token: string }
   | { ok: false; message: string };
@@ -26,12 +42,30 @@ export async function createUploadTargetAction(input: {
   nombre: string;
   mime: string;
   size: number;
+  entidadTipo?: string;
+  entidadId?: string;
 }): Promise<UploadTargetResult> {
-  const ctx = await requireAdminLocal();
+  const ctx = await requireProfile();
   const localId = ctx.profile.local_id;
+  const rol = ctx.app.rol;
+  const entidadTipo = input.entidadTipo ?? "local";
 
   if (!localId) {
     return { ok: false, message: "Tu usuario no tiene local." };
+  }
+
+  if (!esEntidadValida(entidadTipo)) {
+    return { ok: false, message: "Tipo de documento no válido." };
+  }
+
+  if (rol !== "administrador") {
+    return { ok: false, message: "Solo el administrador sube archivos." };
+  }
+
+  const entidadId = input.entidadId ?? localId;
+
+  if (!/^[0-9a-fA-F-]{36}$/.test(entidadId)) {
+    return { ok: false, message: "Registro no válido." };
   }
 
   if (!Number.isFinite(input.size) || input.size <= 0) {
@@ -42,22 +76,32 @@ export async function createUploadTargetAction(input: {
     return { ok: false, message: "El archivo supera el límite de 10 MB." };
   }
 
-  if (!isAllowedMime(LOCAL_DOCUMENTS_BUCKET, input.mime)) {
+  const bucket = bucketParaEntidad(entidadTipo);
+
+  if (!isAllowedMime(bucket, input.mime)) {
     return {
       ok: false,
-      message: "Solo se permiten PDF, DOCX, JPG, PNG o WebP.",
+      message:
+        entidadTipo === "articulo"
+          ? "Solo se permiten JPG, PNG o WebP."
+          : "Solo se permiten PDF, DOCX, JPG, PNG o WebP.",
     };
+  }
+
+  if (entidadTipo === "articulo" && !input.mime.startsWith("image/")) {
+    return { ok: false, message: "La foto debe ser una imagen." };
   }
 
   const path = buildDocumentPath({
     localId,
-    entidadId: localId,
+    entidadId,
     mime: input.mime,
+    carpeta: carpetaParaEntidad(entidadTipo),
   });
 
   const admin = createAdminClient();
   const { data, error } = await admin.storage
-    .from(LOCAL_DOCUMENTS_BUCKET)
+    .from(bucket)
     .createSignedUploadUrl(path);
 
   if (error || !data) {
@@ -69,7 +113,7 @@ export async function createUploadTargetAction(input: {
 
   return {
     ok: true,
-    bucket: LOCAL_DOCUMENTS_BUCKET,
+    bucket,
     path,
     token: data.token,
   };
@@ -80,24 +124,66 @@ export async function confirmDocumentAction(input: {
   path: string;
   nombre: string;
   mime: string;
+  entidadTipo?: string;
+  entidadId?: string;
 }): Promise<StorageActionResult> {
-  const ctx = await requireAdminLocal();
+  const ctx = await requireProfile();
   const localId = ctx.profile.local_id;
+  const rol = ctx.app.rol;
+  const entidadTipo = input.entidadTipo ?? "local";
 
   if (!localId) {
     return { ok: false, message: "Tu usuario no tiene local." };
   }
 
+  if (!esEntidadValida(entidadTipo)) {
+    return { ok: false, message: "Tipo de documento no válido." };
+  }
+
+  if (rol !== "administrador") {
+    return { ok: false, message: "Solo el administrador sube archivos." };
+  }
+
+  const entidadId = input.entidadId ?? localId;
+  const bucket = bucketParaEntidad(entidadTipo);
+
   if (
-    input.bucket !== LOCAL_DOCUMENTS_BUCKET ||
-    !pathBelongsToLocal(input.path, localId)
+    input.bucket !== bucket ||
+    !pathBelongsToLocal(input.path, localId) ||
+    !pathBelongsToLocal(input.path, `${localId}/${carpetaParaEntidad(entidadTipo)}/${entidadId}`)
   ) {
     return { ok: false, message: "Ruta de documento no válida." };
   }
 
+  if (entidadTipo !== "local") {
+    const supabaseCheck = await createClient();
+    const entidadExiste =
+      entidadTipo === "cliente"
+        ? (
+            await supabaseCheck
+              .from("clientes")
+              .select("id")
+              .eq("id", entidadId)
+              .eq("local_id", localId)
+              .maybeSingle()
+          ).data
+        : (
+            await supabaseCheck
+              .from("articulos")
+              .select("id")
+              .eq("id", entidadId)
+              .eq("local_id", localId)
+              .maybeSingle()
+          ).data;
+
+    if (!entidadExiste) {
+      return { ok: false, message: "El registro no existe en tu local." };
+    }
+  }
+
   const admin = createAdminClient();
   const { data: blob, error: downloadError } = await admin.storage
-    .from(LOCAL_DOCUMENTS_BUCKET)
+    .from(bucket)
     .download(input.path);
 
   if (downloadError || !blob) {
@@ -105,16 +191,16 @@ export async function confirmDocumentAction(input: {
   }
 
   if (blob.size > 10 * 1024 * 1024) {
-    await admin.storage.from(LOCAL_DOCUMENTS_BUCKET).remove([input.path]);
+    await admin.storage.from(bucket).remove([input.path]);
     return { ok: false, message: "El archivo supera el límite de 10 MB." };
   }
 
   let validated;
 
   try {
-    validated = await validateBlob(blob, LOCAL_DOCUMENTS_BUCKET);
+    validated = await validateBlob(blob, bucket);
   } catch (error) {
-    await admin.storage.from(LOCAL_DOCUMENTS_BUCKET).remove([input.path]);
+    await admin.storage.from(bucket).remove([input.path]);
     return {
       ok: false,
       message:
@@ -122,21 +208,26 @@ export async function confirmDocumentAction(input: {
     };
   }
 
+  if (entidadTipo === "articulo" && !validated.mime.startsWith("image/")) {
+    await admin.storage.from(bucket).remove([input.path]);
+    return { ok: false, message: "La foto debe ser una imagen." };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase.rpc("fn_registrar_documento", {
     p_local_id: localId,
-    p_entidad_tipo: "local",
-    p_entidad_id: localId,
+    p_entidad_tipo: entidadTipo,
+    p_entidad_id: entidadId,
     p_nombre: safeFileName(input.nombre || "documento"),
     p_storage_path: input.path,
     p_mime: validated.mime,
     p_tamano: validated.size,
     p_hash_sha256: validated.hashSha256,
-    p_es_sensible: true,
+    p_es_sensible: entidadTipo !== "articulo",
   });
 
   if (error) {
-    await admin.storage.from(LOCAL_DOCUMENTS_BUCKET).remove([input.path]);
+    await admin.storage.from(bucket).remove([input.path]);
 
     return {
       ok: false,
@@ -147,7 +238,14 @@ export async function confirmDocumentAction(input: {
     };
   }
 
-  revalidatePath("/configuracion");
+  if (entidadTipo === "articulo") {
+    revalidatePath(`/inventario/${entidadId}`);
+  } else if (entidadTipo === "cliente") {
+    revalidatePath(`/clientes/${entidadId}`);
+  } else {
+    revalidatePath("/configuracion");
+  }
+
   revalidatePath("/auditoria");
 
   return {

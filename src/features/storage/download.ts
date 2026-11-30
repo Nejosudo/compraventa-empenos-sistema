@@ -30,7 +30,7 @@ export async function getDocumentRedirectUrl(
   const supabase = await createClient();
   const { data: documento, error } = await supabase
     .from("documentos")
-    .select("id, storage_path")
+    .select("id, storage_path, entidad_tipo")
     .eq("id", documentoId)
     .maybeSingle();
 
@@ -38,9 +38,14 @@ export async function getDocumentRedirectUrl(
     return { ok: false, status: 404, message: "Documento no encontrado." };
   }
 
+  const bucket =
+    documento.entidad_tipo === "articulo"
+      ? ("operativo" as const)
+      : LOCAL_DOCUMENTS_BUCKET;
+
   const admin = createAdminClient();
   const { data, error: signError } = await admin.storage
-    .from(LOCAL_DOCUMENTS_BUCKET)
+    .from(bucket)
     .createSignedUrl(documento.storage_path, 60);
 
   if (signError || !data?.signedUrl) {

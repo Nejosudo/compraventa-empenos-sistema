@@ -62,10 +62,12 @@ export function buildDocumentPath({
   localId,
   entidadId,
   mime,
+  carpeta = "documentos",
 }: {
   localId: string;
   entidadId: string;
   mime: string;
+  carpeta?: string;
 }): string {
   const extension = extensionForMime(mime);
 
@@ -73,7 +75,7 @@ export function buildDocumentPath({
     throw new Error("Tipo de archivo no permitido.");
   }
 
-  return `${localId}/documentos/${entidadId}/${crypto.randomUUID()}.${extension}`;
+  return `${localId}/${carpeta}/${entidadId}/${crypto.randomUUID()}.${extension}`;
 }
 
 export function pathBelongsToLocal(path: string, localId: string): boolean {

@@ -10,7 +10,7 @@ Supabase.
 
 ## Estado
 
-**Fase actual:** F1 · Fundación (inicio).
+**Fase actual:** F2 · Operación base.
 
 Ya está listo:
 
@@ -24,24 +24,26 @@ Ya está listo:
 - Shell de la aplicación: sidebar, topbar, menú por permisos y estados vacíos.
 - Página de estado del sistema con comprobaciones reales.
 - Vitest configurado con pruebas de dinero, fechas, redirecciones y esquemas.
-- **Fundación de datos F1 aplicada y verificada en Supabase (2026-11-29):**
+- **Fundación de datos F1 aplicada y verificada en Supabase (2026-11-30):**
   locales, perfiles, roles, RLS, auditoría particionada, consecutivos,
   idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
   `.supabase_sql/`.
-- Tests pgTAP de 11 archivos (97 aserciones) en verde.
+- Tests pgTAP de 14 archivos (156 aserciones) en verde.
 - **UI de administración (spec 002):** locales, usuarios con clave temporal,
   configuración, perfil, MFA TOTP obligatorio y auditoría.
 - **Storage privado (spec 003):** buckets privados, documentos con hash,
   subida firmada, compresión de imágenes, DOCX y descarga de 60 s en pestaña
   nueva.
+- **Operación base (spec 004):** clientes con contactos, notas y autorización;
+  inventario con categorías, artículos, vehículos, fotos, kárdex, ajustes y
+  precios; checklists con conteo, diferencias y acta.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 34 tests unitarios y 4 E2E de humo con Playwright.
+- 49 tests unitarios y 5 E2E de humo con Playwright.
 
-**F1 completo**, pendiente UAT formal y pulido visual. **F2 iniciado:** spec 004
-de clientes e inventario en draft (local, no versionado), incluyendo checklists
-y diferencias. Después: compras, ventas y caja. Cuando el proyecto supere ~70 %,
-se hará una revisión de pulido visual/frontend usando `find-skills` para
-encontrar skills de diseño verificadas.
+**F1 completo.** **F2 base completa** (clientes e inventario), pendiente UAT
+formal. Después: compras, ventas y caja. Cuando el proyecto supere ~70 %, se
+hará una revisión de pulido visual/frontend usando `find-skills` para encontrar
+skills de diseño verificadas.
 
 ## Requisitos
 
