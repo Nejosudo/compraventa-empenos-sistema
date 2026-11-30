@@ -171,11 +171,13 @@ export function ConvertirReservaForm({
   total,
   abono,
   estadoVerificacion,
+  esAdmin,
 }: {
   reservaId: string;
   total: number;
   abono: number;
   estadoVerificacion: string;
+  esAdmin: boolean;
 }) {
   const [state, formAction, pending] = useActionState(
     convertirReservaAction,
@@ -316,6 +318,24 @@ export function ConvertirReservaForm({
           Pagos {formatCOP(suma)} de {formatCOP(restante)}
         </p>
       </div>
+
+      {esAdmin ? (
+        <div className="space-y-2">
+          <Label htmlFor="reserva_autorizacion">
+            Motivo de autorización (si la venta requiere autorización)
+          </Label>
+          <Input
+            id="reserva_autorizacion"
+            name="autorizacion_motivo"
+            placeholder="Pérdida, margen bajo u otra justificación"
+            className="h-10"
+          />
+          <p className="text-text-muted text-xs">
+            Si el sistema detecta pérdida o margen bajo, este motivo es
+            obligatorio para convertir la reserva.
+          </p>
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         <Label htmlFor="reserva_observaciones">Observaciones</Label>

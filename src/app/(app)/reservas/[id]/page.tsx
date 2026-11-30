@@ -212,6 +212,7 @@ export default async function ReservaPage({
               total={total}
               abono={reserva.monto_abono}
               estadoVerificacion={reserva.estado_verificacion}
+              esAdmin={esAdmin}
             />
           </CardContent>
         </Card>

@@ -59,6 +59,7 @@ export const convertirReservaSchema = z.object({
   pagos: pagosSchema,
   observaciones: optionalText(500),
   idempotency_key: optionalText(200),
+  autorizacion_motivo: optionalText(500),
 });
 
 export const verificarPagoReservaSchema = z.object({

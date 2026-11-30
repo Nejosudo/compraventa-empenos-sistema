@@ -3986,6 +3986,7 @@ export type Database = {
       };
       fn_convertir_reserva_venta: {
         Args: {
+          p_autorizacion_motivo?: string;
           p_idempotency_key?: string;
           p_observaciones?: string;
           p_pagos: Json;

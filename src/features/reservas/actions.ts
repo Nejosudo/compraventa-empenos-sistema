@@ -161,6 +161,7 @@ export async function convertirReservaAction(
     pagos: formData.get("pagos"),
     observaciones: formData.get("observaciones"),
     idempotency_key: formData.get("idempotency_key"),
+    autorizacion_motivo: formData.get("autorizacion_motivo"),
   });
 
   if (!parsed.success) {
@@ -179,6 +180,7 @@ export async function convertirReservaAction(
       p_pagos: parsed.data.pagos,
       p_observaciones: parsed.data.observaciones,
       p_idempotency_key: parsed.data.idempotency_key,
+      p_autorizacion_motivo: parsed.data.autorizacion_motivo,
     },
   );
 
