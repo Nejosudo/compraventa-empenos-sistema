@@ -17,6 +17,7 @@ import {
   getCajaActual,
   getHistorialCaja,
   getMovimientosCaja,
+  getUltimoCierreCaja,
 } from "@/features/caja/queries";
 import { requireProfile } from "@/lib/auth/guards";
 import { formatBusinessDate, formatDateTime } from "@/lib/dates";
@@ -39,10 +40,11 @@ export default async function CajaPage() {
   }
 
   const esAdmin = ctx.app.rol === "administrador";
-  const [caja, { movimientos }, historial] = await Promise.all([
+  const [caja, { movimientos }, historial, ultimoCierre] = await Promise.all([
     getCajaActual(),
     getMovimientosCaja(),
     getHistorialCaja(),
+    getUltimoCierreCaja(),
   ]);
 
   return (
@@ -73,7 +75,7 @@ export default async function CajaPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <AbrirCajaForm />
+            <AbrirCajaForm ultimoCierre={ultimoCierre} />
           </CardContent>
         </Card>
       ) : (
@@ -189,31 +191,58 @@ export default async function CajaPage() {
       {historial.length > 0 ? (
         <Card className="ring-border">
           <CardHeader>
-            <CardTitle>Cierres recientes</CardTitle>
+            <CardTitle>Cierres anteriores</CardTitle>
+            <CardDescription>
+              El saldo contado del último cierre se propone como saldo inicial.
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            {historial.map((sesion) => (
-              <div
-                key={sesion.id}
-                className="border-border flex flex-wrap items-center justify-between gap-2 border-b py-2 last:border-b-0"
-              >
-                <span>
-                  {formatBusinessDate(sesion.fecha)} · Cierre:{" "}
-                  {sesion.fecha_cierre
-                    ? formatDateTime(sesion.fecha_cierre)
-                    : "—"}
-                </span>
-                <span
-                  className={
-                    Number(sesion.diferencia ?? 0) === 0
-                      ? "text-success text-xs"
-                      : "text-danger text-xs"
-                  }
-                >
-                  Diferencia: {formatCOP(sesion.diferencia ?? 0)}
-                </span>
-              </div>
-            ))}
+          <CardContent>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-border text-text-muted border-b text-left text-xs">
+                    <th className="pr-3 pb-2 font-medium">Fecha</th>
+                    <th className="pr-3 pb-2 font-medium">Apertura</th>
+                    <th className="pr-3 pb-2 font-medium">Esperado</th>
+                    <th className="pr-3 pb-2 font-medium">Contado</th>
+                    <th className="pr-3 pb-2 font-medium">Diferencia</th>
+                    <th className="pb-2 font-medium">Cierre</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {historial.map((sesion) => (
+                    <tr key={sesion.id} className="border-border border-b">
+                      <td className="py-2 pr-3 text-xs">
+                        {formatBusinessDate(sesion.fecha)}
+                      </td>
+                      <td className="money py-2 pr-3">
+                        {formatCOP(sesion.saldo_apertura)}
+                      </td>
+                      <td className="money py-2 pr-3">
+                        {formatCOP(sesion.saldo_esperado ?? 0)}
+                      </td>
+                      <td className="money py-2 pr-3">
+                        {formatCOP(sesion.saldo_contado ?? 0)}
+                      </td>
+                      <td
+                        className={`money py-2 pr-3 ${
+                          Number(sesion.diferencia ?? 0) === 0
+                            ? "text-success"
+                            : "text-danger"
+                        }`}
+                      >
+                        {formatCOP(sesion.diferencia ?? 0)}
+                      </td>
+                      <td className="text-text-secondary py-2 text-xs">
+                        {sesion.fecha_cierre
+                          ? formatDateTime(sesion.fecha_cierre)
+                          : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </CardContent>
         </Card>
       ) : null}

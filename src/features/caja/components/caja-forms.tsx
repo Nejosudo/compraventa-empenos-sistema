@@ -13,9 +13,12 @@ import {
   registrarGastoAction,
   registrarMovimientoAction,
 } from "@/features/caja/actions";
+import type { UltimoCierreCaja } from "@/features/caja/queries";
 import { CATEGORIAS_CAJA } from "@/features/caja/schemas";
 import type { CajaActual } from "@/features/caja/queries";
 import { initialActionState } from "@/lib/action-state";
+import { formatBusinessDate, formatDateTime } from "@/lib/dates";
+import { formatCOP } from "@/lib/money";
 import { METODOS_PAGO, METODO_PAGO_LABELS } from "@/lib/pagos";
 
 const CATEGORIA_LABELS: Record<string, string> = {
@@ -42,11 +45,20 @@ function ErrorAlert({ message }: { message: string }) {
   );
 }
 
-export function AbrirCajaForm() {
+export function AbrirCajaForm({
+  ultimoCierre,
+}: {
+  ultimoCierre: UltimoCierreCaja | null;
+}) {
   const [state, formAction, pending] = useActionState(
     abrirCajaAction,
     initialActionState,
   );
+  const recomendado = Number(ultimoCierre?.saldo_contado ?? 0);
+  const [saldo, setSaldo] = useState(String(recomendado));
+  const [justificacion, setJustificacion] = useState("");
+  const saldoNumero = Number(saldo || 0);
+  const difiere = saldoNumero !== recomendado;
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
@@ -56,6 +68,30 @@ export function AbrirCajaForm() {
       {state.status === "success" ? (
         <p className="text-success text-sm">{state.message}</p>
       ) : null}
+
+      {ultimoCierre ? (
+        <div className="border-info-border bg-info-surface space-y-1 rounded-xl border p-3 text-sm text-info">
+          <p className="font-medium">
+            Último cierre: {formatBusinessDate(ultimoCierre.fecha)}
+            {ultimoCierre.fecha_cierre
+              ? ` · ${formatDateTime(ultimoCierre.fecha_cierre)}`
+              : ""}
+          </p>
+          <p>
+            Saldo contado: {formatCOP(ultimoCierre.saldo_contado ?? 0)} ·
+            Diferencia: {formatCOP(ultimoCierre.diferencia ?? 0)}
+          </p>
+          <p>
+            Saldo recomendado para abrir:{" "}
+            {formatCOP(ultimoCierre.saldo_contado ?? 0)}
+          </p>
+        </div>
+      ) : (
+        <p className="text-text-muted text-sm">
+          No hay cierres anteriores. Puedes iniciar con 0 o con el efectivo
+          disponible.
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
@@ -67,15 +103,34 @@ export function AbrirCajaForm() {
             min={0}
             step="0.01"
             required
-            defaultValue={0}
+            value={saldo}
+            onChange={(event) => setSaldo(event.target.value)}
             className="h-10"
           />
+          {difiere ? (
+            <button
+              type="button"
+              className="text-info text-xs underline underline-offset-2"
+              onClick={() => {
+                setSaldo(String(recomendado));
+                setJustificacion("");
+              }}
+            >
+              Usar el saldo recomendado
+            </button>
+          ) : null}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="justificacion">Justificación (si difiere del cierre)</Label>
+          <Label htmlFor="justificacion">
+            Justificación del cambio
+            {difiere ? " (obligatoria)" : " (opcional)"}
+          </Label>
           <Input
             id="justificacion"
             name="justificacion"
+            value={justificacion}
+            onChange={(event) => setJustificacion(event.target.value)}
+            required={difiere}
             className="h-10"
           />
         </div>
@@ -88,6 +143,13 @@ export function AbrirCajaForm() {
           />
         </div>
       </div>
+
+      {difiere ? (
+        <p className="text-warning text-xs">
+          El saldo ingresado difiere del recomendado. Escribe la justificación
+          para poder abrir la caja.
+        </p>
+      ) : null}
 
       <Button type="submit" className="h-10" disabled={pending}>
         {pending ? <LoaderCircle className="animate-spin" /> : null}

@@ -25,6 +25,33 @@ export async function getCajaActual(): Promise<CajaActual> {
   return data as CajaActual;
 }
 
+export type UltimoCierreCaja = {
+  id: string;
+  fecha: string;
+  saldo_apertura: number;
+  saldo_esperado: number | null;
+  saldo_contado: number | null;
+  diferencia: number | null;
+  fecha_cierre: string | null;
+  observaciones: string | null;
+};
+
+export async function getUltimoCierreCaja(): Promise<UltimoCierreCaja | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("caja_sesiones")
+    .select(
+      "id, fecha, saldo_apertura, saldo_esperado, saldo_contado, diferencia, fecha_cierre, observaciones",
+    )
+    .eq("estado", "cerrada")
+    .order("fecha_cierre", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return data ?? null;
+}
+
 export async function getMovimientosCaja(limit = 60) {
   const supabase = await createClient();
   const { data, error } = await supabase
