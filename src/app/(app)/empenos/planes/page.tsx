@@ -69,7 +69,7 @@ export default async function PlanesEmpenoPage() {
                     {plan.activo ? "Activo" : "Inactivo"}
                   </span>
                   <span className="text-text-muted text-xs">
-                    {plan.tasa_interes_mensual}% mensual · {plan.plazo_default_dias} días · {plan.porcentaje_max_avaluo}% avalúo
+                    {plan.tasa_interes_mensual}% mensual · {plan.plazo_default_dias} días · {plan.porcentaje_max_avaluo}% recomendado
                   </span>
                 </div>
                 {plan.activo ? <PlanEmpenoEditForm plan={plan} /> : null}

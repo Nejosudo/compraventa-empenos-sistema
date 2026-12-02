@@ -143,7 +143,7 @@ export function PlanEmpenoForm() {
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="plan_porcentaje">% máximo del avalúo</Label>
+          <Label htmlFor="plan_porcentaje">% recomendado del avalúo</Label>
           <Input
             id="plan_porcentaje"
             name="porcentaje_max_avaluo"
@@ -155,6 +155,10 @@ export function PlanEmpenoForm() {
             required
             className="h-9"
           />
+          <p className="text-text-muted text-xs">
+            Es una recomendación. El administrador puede prestar un monto mayor;
+            el colaborador no.
+          </p>
         </div>
       </div>
 
@@ -182,7 +186,7 @@ export function PlanEmpenoEditForm({ plan }: { plan: PlanEmpenoInicial }) {
       <Input name="tasa_mora_mensual" type="number" min={0} step="0.0001" defaultValue={plan.tasa_mora_mensual} aria-label="Mora" className="h-8 w-20" />
       <Input name="cargo_admin" type="number" min={0} step="0.01" defaultValue={plan.cargo_admin} aria-label="Cargo" className="h-8 w-24" />
       <Input name="redondeo" type="number" min={0} step="0.01" defaultValue={plan.redondeo} aria-label="Redondeo" className="h-8 w-20" />
-      <Input name="porcentaje_max_avaluo" type="number" min={0} max={100} step="0.01" defaultValue={plan.porcentaje_max_avaluo} aria-label="% avalúo" className="h-8 w-20" />
+      <Input name="porcentaje_max_avaluo" type="number" min={0} max={100} step="0.01" defaultValue={plan.porcentaje_max_avaluo} aria-label="% recomendado del avalúo" className="h-8 w-20" />
       <Button type="submit" size="sm" variant="outline" disabled={pending}>
         {pending ? <LoaderCircle className="animate-spin" /> : null}
         Nueva versión
@@ -201,6 +205,7 @@ export function EmpenoForm({
   clientes,
   planes,
   categorias,
+  esAdmin,
 }: {
   clientes: ClienteOpcion[];
   planes: Array<{
@@ -212,6 +217,7 @@ export function EmpenoForm({
     porcentaje_max_avaluo: number;
   }>;
   categorias: CategoriaItem[];
+  esAdmin: boolean;
 }) {
   const [state, formAction, pending] = useActionState(
     createEmpenoAction,
@@ -294,7 +300,14 @@ export function EmpenoForm({
             />
             {maximo !== null ? (
               <p className="text-text-muted text-xs">
-                Máximo según avalúo: {formatCOP(maximo)}
+                Recomendación según avalúo: {formatCOP(maximo)}
+              </p>
+            ) : null}
+            {maximo !== null && Number(monto || 0) > maximo ? (
+              <p className={esAdmin ? "text-warning text-xs" : "text-danger text-xs"}>
+                {esAdmin
+                  ? "El monto supera la recomendación. Puedes continuar; queda auditado."
+                  : "El monto supera la recomendación y requiere autorización del administrador."}
               </p>
             ) : null}
           </div>
@@ -479,7 +492,14 @@ export function EmpenoForm({
         </label>
       </section>
 
-      <Button type="submit" className="h-10" disabled={pending}>
+      <Button
+        type="submit"
+        className="h-10"
+        disabled={
+          pending ||
+          (!esAdmin && maximo !== null && Number(monto || 0) > maximo)
+        }
+      >
         {pending ? <LoaderCircle className="animate-spin" /> : null}
         Registrar empeño
       </Button>

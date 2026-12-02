@@ -73,6 +73,7 @@ export default async function NuevoEmpenoPage() {
             clientes={clientes}
             planes={planes}
             categorias={categorias}
+            esAdmin={ctx.app.rol === "administrador"}
           />
         </CardContent>
       </Card>
