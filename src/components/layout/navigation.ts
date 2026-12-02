@@ -4,6 +4,7 @@ import {
   CalendarClock,
   ClipboardList,
   HandCoins,
+  Landmark,
   LayoutDashboard,
   ReceiptText,
   Settings2,
@@ -72,6 +73,12 @@ export const navigation: NavGroup[] = [
         href: "/reservas",
         label: "Reservas",
         icon: CalendarClock,
+        roles: ["administrador", "colaborador"],
+      },
+      {
+        href: "/empenos",
+        label: "Empeños",
+        icon: Landmark,
         roles: ["administrador", "colaborador"],
       },
       {

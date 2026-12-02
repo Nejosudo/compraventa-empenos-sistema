@@ -1721,6 +1721,626 @@ export type Database = {
           },
         ];
       };
+      empeno_adjudicaciones: {
+        Row: {
+          acta_documento_id: string | null;
+          autorizado_por: string | null;
+          created_at: string;
+          empeno_id: string;
+          fecha: string;
+          id: string;
+          local_id: string;
+          observaciones: string | null;
+          precio_venta: number;
+          saldo_condonado: number;
+          valor_avaluo: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          acta_documento_id?: string | null;
+          autorizado_por?: string | null;
+          created_at?: string;
+          empeno_id: string;
+          fecha?: string;
+          id?: string;
+          local_id: string;
+          observaciones?: string | null;
+          precio_venta?: number;
+          saldo_condonado: number;
+          valor_avaluo: number;
+        };
+        Update: {
+          acta_documento_id?: string | null;
+          autorizado_por?: string | null;
+          created_at?: string;
+          empeno_id?: string;
+          fecha?: string;
+          id?: string;
+          local_id?: string;
+          observaciones?: string | null;
+          precio_venta?: number;
+          saldo_condonado?: number;
+          valor_avaluo?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "empeno_adjudicaciones_acta_documento_id_fkey";
+            columns: ["acta_documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_adjudicaciones_autorizado_por_fkey";
+            columns: ["autorizado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_adjudicaciones_empeno_id_fkey";
+            columns: ["empeno_id"];
+            isOneToOne: true;
+            referencedRelation: "empenos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_adjudicaciones_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      empeno_eventos: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          datos: NonNullable<Json>;
+          empeno_id: string;
+          fecha: string;
+          id: string;
+          local_id: string;
+          tipo: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          datos?: NonNullable<Json>;
+          empeno_id: string;
+          fecha?: string;
+          id?: string;
+          local_id: string;
+          tipo: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          datos?: NonNullable<Json>;
+          empeno_id?: string;
+          fecha?: string;
+          id?: string;
+          local_id?: string;
+          tipo?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "empeno_eventos_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_eventos_empeno_id_fkey";
+            columns: ["empeno_id"];
+            isOneToOne: false;
+            referencedRelation: "empenos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_eventos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      empeno_pagos: {
+        Row: {
+          anulado: boolean;
+          anulado_en: string | null;
+          anulado_por: string | null;
+          aplicado_capital: number;
+          aplicado_cargo: number;
+          aplicado_interes: number;
+          aplicado_mora: number;
+          caja_movimiento_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          empeno_id: string;
+          fecha_efectiva: string;
+          id: string;
+          idempotency_key: string | null;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto: number;
+          motivo_anulacion: string | null;
+          notas: string | null;
+          numero_recibo: string;
+          referencia: string | null;
+          saldo_capital_despues: number;
+          saldo_total_despues: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          aplicado_capital?: number;
+          aplicado_cargo?: number;
+          aplicado_interes?: number;
+          aplicado_mora?: number;
+          caja_movimiento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          empeno_id: string;
+          fecha_efectiva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto: number;
+          motivo_anulacion?: string | null;
+          notas?: string | null;
+          numero_recibo: string;
+          referencia?: string | null;
+          saldo_capital_despues: number;
+          saldo_total_despues: number;
+        };
+        Update: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          aplicado_capital?: number;
+          aplicado_cargo?: number;
+          aplicado_interes?: number;
+          aplicado_mora?: number;
+          caja_movimiento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          empeno_id?: string;
+          fecha_efectiva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id?: string;
+          metodo_pago?: Database["public"]["Enums"]["metodo_pago"];
+          monto?: number;
+          motivo_anulacion?: string | null;
+          notas?: string | null;
+          numero_recibo?: string;
+          referencia?: string | null;
+          saldo_capital_despues?: number;
+          saldo_total_despues?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "empeno_pagos_anulado_por_fkey";
+            columns: ["anulado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_pagos_caja_movimiento_id_fkey";
+            columns: ["caja_movimiento_id"];
+            isOneToOne: false;
+            referencedRelation: "caja_movimientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_pagos_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_pagos_empeno_id_fkey";
+            columns: ["empeno_id"];
+            isOneToOne: false;
+            referencedRelation: "empenos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_pagos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      empeno_prorrogas: {
+        Row: {
+          condiciones_snapshot: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          empeno_id: string;
+          fecha_anterior: string;
+          fecha_nueva: string;
+          id: string;
+          idempotency_key: string | null;
+          interes_pagado: number;
+          local_id: string;
+          monto_pagado: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          condiciones_snapshot?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          empeno_id: string;
+          fecha_anterior: string;
+          fecha_nueva: string;
+          id?: string;
+          idempotency_key?: string | null;
+          interes_pagado?: number;
+          local_id: string;
+          monto_pagado?: number;
+        };
+        Update: {
+          condiciones_snapshot?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          empeno_id?: string;
+          fecha_anterior?: string;
+          fecha_nueva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          interes_pagado?: number;
+          local_id?: string;
+          monto_pagado?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "empeno_prorrogas_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_prorrogas_empeno_id_fkey";
+            columns: ["empeno_id"];
+            isOneToOne: false;
+            referencedRelation: "empenos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_prorrogas_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      empeno_recuperaciones: {
+        Row: {
+          caja_movimiento_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          documento_id: string | null;
+          empeno_id: string;
+          fecha: string;
+          id: string;
+          idempotency_key: string | null;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto_extra: number;
+          monto_pagado: number;
+          recibo: string;
+          referencia: string | null;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          caja_movimiento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          documento_id?: string | null;
+          empeno_id: string;
+          fecha?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto_extra?: number;
+          monto_pagado: number;
+          recibo: string;
+          referencia?: string | null;
+          total: number;
+        };
+        Update: {
+          caja_movimiento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          documento_id?: string | null;
+          empeno_id?: string;
+          fecha?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id?: string;
+          metodo_pago?: Database["public"]["Enums"]["metodo_pago"];
+          monto_extra?: number;
+          monto_pagado?: number;
+          recibo?: string;
+          referencia?: string | null;
+          total?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "empeno_recuperaciones_caja_movimiento_id_fkey";
+            columns: ["caja_movimiento_id"];
+            isOneToOne: false;
+            referencedRelation: "caja_movimientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_recuperaciones_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_recuperaciones_documento_id_fkey";
+            columns: ["documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_recuperaciones_empeno_id_fkey";
+            columns: ["empeno_id"];
+            isOneToOne: false;
+            referencedRelation: "empenos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empeno_recuperaciones_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      empenos: {
+        Row: {
+          aceptacion_documento_id: string | null;
+          aceptado_en: string | null;
+          anulado: boolean;
+          anulado_en: string | null;
+          anulado_por: string | null;
+          articulo_id: string;
+          base_calculo: string;
+          cargo_admin: number;
+          cargo_pendiente_cache: number;
+          cliente_id: string;
+          condiciones_snapshot: NonNullable<Json>;
+          contrato_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          dias_gracia: number;
+          estado: Database["public"]["Enums"]["estado_empeno"];
+          fecha_inicio: string;
+          fecha_limite_recuperacion: string | null;
+          fecha_ultimo_corte: string;
+          fecha_vencimiento: string;
+          id: string;
+          idempotency_key: string | null;
+          interes_pendiente_cache: number;
+          local_id: string;
+          monto_prestado: number;
+          monto_recuperacion_extra: number;
+          mora_pendiente_cache: number;
+          motivo_anulacion: string | null;
+          motivo_recuperacion: string | null;
+          numero: string;
+          observaciones: string | null;
+          plan_id: string;
+          plazo_dias: number;
+          porcentaje_avaluo: number;
+          redondeo: number;
+          saldo_capital_cache: number;
+          tasa_interes_mensual: number;
+          tasa_mora_mensual: number;
+          updated_at: string;
+          updated_by: string | null;
+          valor_avaluo: number;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          aceptacion_documento_id?: string | null;
+          aceptado_en?: string | null;
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          articulo_id: string;
+          base_calculo?: string;
+          cargo_admin?: number;
+          cargo_pendiente_cache?: number;
+          cliente_id: string;
+          condiciones_snapshot: NonNullable<Json>;
+          contrato_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          dias_gracia?: number;
+          estado?: Database["public"]["Enums"]["estado_empeno"];
+          fecha_inicio: string;
+          fecha_limite_recuperacion?: string | null;
+          fecha_ultimo_corte: string;
+          fecha_vencimiento: string;
+          id?: string;
+          idempotency_key?: string | null;
+          interes_pendiente_cache?: number;
+          local_id: string;
+          monto_prestado: number;
+          monto_recuperacion_extra?: number;
+          mora_pendiente_cache?: number;
+          motivo_anulacion?: string | null;
+          motivo_recuperacion?: string | null;
+          numero: string;
+          observaciones?: string | null;
+          plan_id: string;
+          plazo_dias: number;
+          porcentaje_avaluo: number;
+          redondeo?: number;
+          saldo_capital_cache: number;
+          tasa_interes_mensual: number;
+          tasa_mora_mensual?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          valor_avaluo: number;
+          version?: number;
+        };
+        Update: {
+          aceptacion_documento_id?: string | null;
+          aceptado_en?: string | null;
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          articulo_id?: string;
+          base_calculo?: string;
+          cargo_admin?: number;
+          cargo_pendiente_cache?: number;
+          cliente_id?: string;
+          condiciones_snapshot?: NonNullable<Json>;
+          contrato_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          dias_gracia?: number;
+          estado?: Database["public"]["Enums"]["estado_empeno"];
+          fecha_inicio?: string;
+          fecha_limite_recuperacion?: string | null;
+          fecha_ultimo_corte?: string;
+          fecha_vencimiento?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          interes_pendiente_cache?: number;
+          local_id?: string;
+          monto_prestado?: number;
+          monto_recuperacion_extra?: number;
+          mora_pendiente_cache?: number;
+          motivo_anulacion?: string | null;
+          motivo_recuperacion?: string | null;
+          numero?: string;
+          observaciones?: string | null;
+          plan_id?: string;
+          plazo_dias?: number;
+          porcentaje_avaluo?: number;
+          redondeo?: number;
+          saldo_capital_cache?: number;
+          tasa_interes_mensual?: number;
+          tasa_mora_mensual?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          valor_avaluo?: number;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "empenos_aceptacion_documento_id_fkey";
+            columns: ["aceptacion_documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_anulado_por_fkey";
+            columns: ["anulado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "articulos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_vendibles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "clientes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_clientes_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "planes_empeno";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "empenos_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       entregas: {
         Row: {
           acta_documento_id: string | null;
@@ -2595,6 +3215,89 @@ export type Database = {
             columns: ["local_id"];
             isOneToOne: false;
             referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      planes_empeno: {
+        Row: {
+          activo: boolean;
+          base_calculo: string;
+          cargo_admin: number;
+          created_at: string;
+          created_by: string | null;
+          dias_gracia: number;
+          id: string;
+          local_id: string;
+          nombre: string;
+          plazo_default_dias: number;
+          porcentaje_max_avaluo: number;
+          redondeo: number;
+          reemplaza_id: string | null;
+          tasa_interes_mensual: number;
+          tasa_mora_mensual: number;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          activo?: boolean;
+          base_calculo?: string;
+          cargo_admin?: number;
+          created_at?: string;
+          created_by?: string | null;
+          dias_gracia?: number;
+          id?: string;
+          local_id: string;
+          nombre: string;
+          plazo_default_dias: number;
+          porcentaje_max_avaluo?: number;
+          redondeo?: number;
+          reemplaza_id?: string | null;
+          tasa_interes_mensual: number;
+          tasa_mora_mensual?: number;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          activo?: boolean;
+          base_calculo?: string;
+          cargo_admin?: number;
+          created_at?: string;
+          created_by?: string | null;
+          dias_gracia?: number;
+          id?: string;
+          local_id?: string;
+          nombre?: string;
+          plazo_default_dias?: number;
+          porcentaje_max_avaluo?: number;
+          redondeo?: number;
+          reemplaza_id?: string | null;
+          tasa_interes_mensual?: number;
+          tasa_mora_mensual?: number;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "planes_empeno_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_empeno_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_empeno_reemplaza_id_fkey";
+            columns: ["reemplaza_id"];
+            isOneToOne: false;
+            referencedRelation: "planes_empeno";
             referencedColumns: ["id"];
           },
         ];
@@ -4006,6 +4709,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      fn_actualizar_estados_empenos: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       fn_actualizar_local: {
         Args: {
           p_ciudad?: string;
@@ -4033,6 +4740,20 @@ export type Database = {
           p_telefono?: string;
         };
         Returns: undefined;
+      };
+      fn_actualizar_plan_empeno: {
+        Args: {
+          p_cargo_admin?: number;
+          p_dias_gracia?: number;
+          p_nombre?: string;
+          p_plan_id: string;
+          p_plazo_default_dias?: number;
+          p_porcentaje_max_avaluo?: number;
+          p_redondeo?: number;
+          p_tasa_interes_mensual?: number;
+          p_tasa_mora_mensual?: number;
+        };
+        Returns: string;
       };
       fn_actualizar_precio: {
         Args: { p_articulo_id: string; p_motivo?: string; p_precio: number };
@@ -4065,6 +4786,16 @@ export type Database = {
           p_tipo?: string;
         };
         Returns: undefined;
+      };
+      fn_adjudicar_empeno: {
+        Args: {
+          p_acta_documento_id?: string;
+          p_empeno_id: string;
+          p_observaciones?: string;
+          p_precio_venta?: number;
+          p_valor_adjudicacion: number;
+        };
+        Returns: string;
       };
       fn_adjuntar_comprobante_compra: {
         Args: { p_compra_id: string; p_documento_id: string };
@@ -4118,8 +4849,16 @@ export type Database = {
         Args: { p_compra_id: string; p_motivo: string };
         Returns: undefined;
       };
+      fn_anular_empeno: {
+        Args: { p_empeno_id: string; p_motivo: string };
+        Returns: undefined;
+      };
       fn_anular_gasto: {
         Args: { p_gasto_id: string; p_motivo: string };
+        Returns: undefined;
+      };
+      fn_anular_pago_empeno: {
+        Args: { p_motivo: string; p_pago_id: string };
         Returns: undefined;
       };
       fn_anular_pago_nomina: {
@@ -4310,6 +5049,19 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_crear_plan_empeno: {
+        Args: {
+          p_cargo_admin?: number;
+          p_dias_gracia?: number;
+          p_nombre: string;
+          p_plazo_default_dias: number;
+          p_porcentaje_max_avaluo?: number;
+          p_redondeo?: number;
+          p_tasa_interes_mensual: number;
+          p_tasa_mora_mensual?: number;
+        };
+        Returns: string;
+      };
       fn_crear_reserva: {
         Args: {
           p_articulo_id: string;
@@ -4331,9 +5083,21 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_desactivar_plan_empeno: {
+        Args: { p_plan_id: string };
+        Returns: undefined;
+      };
       fn_extender_reserva: {
         Args: { p_motivo: string; p_nueva_fecha: string; p_reserva_id: string };
         Returns: undefined;
+      };
+      fn_liquidar_empeno: {
+        Args: { p_empeno_id: string; p_fecha_corte?: string };
+        Returns: Json;
+      };
+      fn_liquidar_empeno_base: {
+        Args: { p_empeno_id: string; p_fecha_corte: string };
+        Returns: Json;
       };
       fn_marcar_mfa: {
         Args: { p_habilitado: boolean; p_perfil_id: string };
@@ -4345,6 +5109,30 @@ export type Database = {
       };
       fn_marcar_password_temporal: {
         Args: { p_perfil_id: string };
+        Returns: undefined;
+      };
+      fn_pagar_recuperacion: {
+        Args: {
+          p_empeno_id: string;
+          p_evidencia_documento_id?: string;
+          p_fecha_efectiva?: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_observaciones?: string;
+          p_receptor_documento?: string;
+          p_receptor_nombre?: string;
+          p_receptor_telefono?: string;
+          p_referencia?: string;
+        };
+        Returns: string;
+      };
+      fn_pasar_a_recuperacion: {
+        Args: {
+          p_empeno_id: string;
+          p_fecha_limite: string;
+          p_monto_extra: number;
+          p_motivo: string;
+        };
         Returns: undefined;
       };
       fn_recalcular_costo_articulo: {
@@ -4428,6 +5216,22 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_registrar_empeno: {
+        Args: {
+          p_aceptacion?: boolean;
+          p_articulo: Json;
+          p_cliente_id: string;
+          p_fecha_inicio?: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_monto_prestado: number;
+          p_observaciones?: string;
+          p_plan_id: string;
+          p_plazo_dias?: number;
+          p_valor_avaluo: number;
+        };
+        Returns: string;
+      };
       fn_registrar_entrega: {
         Args: {
           p_evidencia_documento_id?: string;
@@ -4464,6 +5268,18 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_registrar_pago_empeno: {
+        Args: {
+          p_empeno_id: string;
+          p_fecha_efectiva?: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_monto: number;
+          p_notas?: string;
+          p_referencia?: string;
+        };
+        Returns: string;
+      };
       fn_registrar_pago_nomina: {
         Args: {
           p_comprobante_documento_id?: string;
@@ -4494,6 +5310,28 @@ export type Database = {
           p_precio_venta: number;
           p_reserva_id?: string;
           p_saldo_favor_id?: string;
+        };
+        Returns: string;
+      };
+      fn_renovar_empeno: {
+        Args: {
+          p_empeno_id: string;
+          p_fecha_efectiva?: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_nuevo_plazo_dias: number;
+          p_referencia?: string;
+        };
+        Returns: undefined;
+      };
+      fn_rescatar_empeno: {
+        Args: {
+          p_empeno_id: string;
+          p_evidencia_documento_id?: string;
+          p_observaciones?: string;
+          p_receptor_documento?: string;
+          p_receptor_nombre: string;
+          p_receptor_telefono?: string;
         };
         Returns: string;
       };
@@ -4615,6 +5453,14 @@ export type Database = {
       estado_checklist: "abierto" | "en_conteo" | "cerrado" | "anulado";
       estado_cliente: "activo" | "inactivo" | "bloqueado";
       estado_compra: "confirmada" | "anulada";
+      estado_empeno:
+        | "activo"
+        | "proximo"
+        | "vencido"
+        | "en_recuperacion"
+        | "rescatado"
+        | "adjudicado"
+        | "anulado";
       estado_entrega: "pendiente" | "entregada" | "incidencia" | "anulada";
       estado_factura: "borrador" | "emitida" | "anulada";
       estado_gasto: "registrado" | "pagado" | "anulado";
@@ -4833,6 +5679,15 @@ export const Constants = {
       estado_checklist: ["abierto", "en_conteo", "cerrado", "anulado"],
       estado_cliente: ["activo", "inactivo", "bloqueado"],
       estado_compra: ["confirmada", "anulada"],
+      estado_empeno: [
+        "activo",
+        "proximo",
+        "vencido",
+        "en_recuperacion",
+        "rescatado",
+        "adjudicado",
+        "anulado",
+      ],
       estado_entrega: ["pendiente", "entregada", "incidencia", "anulada"],
       estado_factura: ["borrador", "emitida", "anulada"],
       estado_gasto: ["registrado", "pagado", "anulado"],

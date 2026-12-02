@@ -28,7 +28,7 @@ Ya está listo:
   locales, perfiles, roles, RLS, auditoría particionada, consecutivos,
   idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
   `.supabase_sql/`.
-- Tests pgTAP de 23 archivos (326 aserciones) en verde.
+- Tests pgTAP de 26 archivos (380 aserciones) en verde.
 - **UI de administración (spec 002):** locales, usuarios con clave temporal,
   configuración, perfil, MFA TOTP obligatorio y auditoría.
 - **Storage privado (spec 003):** buckets privados, documentos con hash,
@@ -46,11 +46,14 @@ Ya está listo:
   vencimiento, políticas de abono y conversión a venta.
 - **Reportes, dashboard y nómina (spec 007):** panel operativo por rol, reporte
   por período con utilidad/flujo, trabajadores y pagos de nómina con caja.
+- **Empeños (spec 008):** planes versionados, garantía, contrato básico,
+  desembolso, intereses y mora, pagos, renovación, rescate, recuperación,
+  adjudicación y anulación.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 81 tests unitarios y 6 E2E de humo con Playwright.
+- 87 tests unitarios y 6 E2E de humo con Playwright.
 
-**F1 completo.** **F2 reportes, dashboard y nómina completa**, pendiente UAT
-formal. Después: empeños, financiamiento y devoluciones. Cuando el proyecto
+**F1 y F2 completos.** **F3 empeños completa**, pendiente UAT formal. Después:
+financiamiento, devoluciones y alta rápida de cliente. Cuando el proyecto
 supere ~70 %, se hará una revisión de pulido visual/frontend usando
 `find-skills` para encontrar skills de diseño verificadas.
 
