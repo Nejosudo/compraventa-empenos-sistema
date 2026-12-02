@@ -47,7 +47,7 @@ Ya está listo:
 - **Reportes, dashboard y nómina (spec 007):** panel operativo por rol, reporte
   por período con utilidad/flujo, trabajadores y pagos de nómina con caja.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 78 tests unitarios y 6 E2E de humo con Playwright.
+- 81 tests unitarios y 6 E2E de humo con Playwright.
 
 **F1 completo.** **F2 reportes, dashboard y nómina completa**, pendiente UAT
 formal. Después: empeños, financiamiento y devoluciones. Cuando el proyecto

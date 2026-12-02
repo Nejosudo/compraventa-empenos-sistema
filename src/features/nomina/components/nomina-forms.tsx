@@ -12,6 +12,10 @@ import {
   registrarPagoNominaAction,
   updateTrabajadorAction,
 } from "@/features/nomina/actions";
+import {
+  aplicarSalarioBase,
+  type ConceptoNomina,
+} from "@/features/nomina/utils";
 import { initialActionState } from "@/lib/action-state";
 import { formatCOP } from "@/lib/money";
 import { METODOS_PAGO, METODO_PAGO_LABELS } from "@/lib/pagos";
@@ -146,19 +150,23 @@ export function TrabajadorEditForm({
   );
 }
 
-type Concepto = { concepto: string; monto: string };
-
 export function PagoNominaForm({
   trabajadores,
 }: {
-  trabajadores: Array<{ id: string; nombre: string; activo: boolean }>;
+  trabajadores: Array<{
+    id: string;
+    nombre: string;
+    activo: boolean;
+    salario_base: number;
+  }>;
 }) {
   const [state, formAction, pending] = useActionState(
     registrarPagoNominaAction,
     initialActionState,
   );
   const [idempotencyKey] = useState(() => crypto.randomUUID());
-  const [conceptos, setConceptos] = useState<Concepto[]>([
+  const [trabajadorId, setTrabajadorId] = useState("");
+  const [conceptos, setConceptos] = useState<ConceptoNomina[]>([
     { concepto: "Salario", monto: "" },
   ]);
   const total = conceptos.reduce(
@@ -166,7 +174,11 @@ export function PagoNominaForm({
     0,
   );
 
-  function actualizar(index: number, campo: keyof Concepto, valor: string) {
+  function actualizar(
+    index: number,
+    campo: keyof ConceptoNomina,
+    valor: string,
+  ) {
     setConceptos((actuales) =>
       actuales.map((concepto, i) =>
         i === index ? { ...concepto, [campo]: valor } : concepto,
@@ -199,6 +211,19 @@ export function PagoNominaForm({
             id="pago_trabajador"
             name="trabajador_id"
             required
+            value={trabajadorId}
+            onChange={(event) => {
+              const value = event.target.value;
+              setTrabajadorId(value);
+              const trabajador = trabajadores.find(
+                (item) => item.id === value,
+              );
+              if (trabajador) {
+                setConceptos((actuales) =>
+                  aplicarSalarioBase(actuales, trabajador.salario_base),
+                );
+              }
+            }}
             className="border-input h-9 w-full rounded-lg border bg-transparent px-2 text-sm"
           >
             <option value="">Selecciona un trabajador</option>
@@ -210,6 +235,10 @@ export function PagoNominaForm({
                 </option>
               ))}
           </select>
+          <p className="text-text-muted text-xs">
+            Al seleccionar, el concepto Salario se completa con el salario base.
+            Puedes cambiarlo.
+          </p>
         </div>
         <div className="space-y-1">
           <Label htmlFor="pago_metodo">Método de pago</Label>
