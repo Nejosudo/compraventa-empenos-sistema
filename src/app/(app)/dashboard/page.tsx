@@ -5,6 +5,7 @@ import {
   CalendarClock,
   CircleDollarSign,
   ClipboardCheck,
+  Landmark,
   ShoppingCart,
   Wallet,
 } from "lucide-react";
@@ -210,6 +211,13 @@ export default async function DashboardPage() {
               description={`${data.reservas_vencidas} vencida(s)`}
               href="/reservas"
               icon={<CalendarClock className="size-4" aria-hidden="true" />}
+            />
+            <KpiCard
+              title="Empeños por vencer"
+              value={String(data.empenos_proximos)}
+              description={`${data.empenos_vencidos} vencido(s) · ${data.empenos_recuperacion} en recuperación`}
+              href="/empenos"
+              icon={<Landmark className="size-4" aria-hidden="true" />}
             />
           </div>
 

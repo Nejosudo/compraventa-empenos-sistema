@@ -18,6 +18,9 @@ export type DashboardData = {
   pagos_pendientes: number;
   reservas_activas: number;
   reservas_vencidas: number;
+  empenos_proximos: number;
+  empenos_vencidos: number;
+  empenos_recuperacion: number;
 };
 
 export type ReporteData = {
