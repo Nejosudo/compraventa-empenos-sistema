@@ -600,6 +600,9 @@ export function RenovarEmpenoForm({
         <div className="space-y-1">
           <Label htmlFor="renovar_plazo">Nuevo plazo (días)</Label>
           <Input id="renovar_plazo" name="nuevo_plazo" type="number" min={1} defaultValue={plazoActual} required className="h-9" />
+          <p className="text-text-muted text-xs">
+            Debe superar los días restantes para extender el vencimiento.
+          </p>
         </div>
         <div className="space-y-1">
           <Label htmlFor="renovar_metodo">Método</Label>
