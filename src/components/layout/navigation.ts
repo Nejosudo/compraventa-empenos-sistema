@@ -1,4 +1,5 @@
 import {
+  Banknote,
   BarChart3,
   Boxes,
   CalendarClock,
@@ -79,6 +80,12 @@ export const navigation: NavGroup[] = [
         href: "/empenos",
         label: "Empeños",
         icon: Landmark,
+        roles: ["administrador", "colaborador"],
+      },
+      {
+        href: "/financiamientos",
+        label: "Financiamientos",
+        icon: Banknote,
         roles: ["administrador", "colaborador"],
       },
       {

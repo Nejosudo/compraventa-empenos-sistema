@@ -2640,6 +2640,532 @@ export type Database = {
           },
         ];
       };
+      financiamiento_cuotas: {
+        Row: {
+          capital: number;
+          created_at: string;
+          cuota: number;
+          estado: Database["public"]["Enums"]["estado_cuota"];
+          fecha_pago: string | null;
+          fecha_vencimiento: string;
+          financiamiento_id: string;
+          id: string;
+          interes: number;
+          interes_condonado: number;
+          local_id: string;
+          monto_pagado: number;
+          mora_calculada: number;
+          numero: number;
+          saldo_capital: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          capital: number;
+          created_at?: string;
+          cuota: number;
+          estado?: Database["public"]["Enums"]["estado_cuota"];
+          fecha_pago?: string | null;
+          fecha_vencimiento: string;
+          financiamiento_id: string;
+          id?: string;
+          interes: number;
+          interes_condonado?: number;
+          local_id: string;
+          monto_pagado?: number;
+          mora_calculada?: number;
+          numero: number;
+          saldo_capital: number;
+          updated_at?: string;
+        };
+        Update: {
+          capital?: number;
+          created_at?: string;
+          cuota?: number;
+          estado?: Database["public"]["Enums"]["estado_cuota"];
+          fecha_pago?: string | null;
+          fecha_vencimiento?: string;
+          financiamiento_id?: string;
+          id?: string;
+          interes?: number;
+          interes_condonado?: number;
+          local_id?: string;
+          monto_pagado?: number;
+          mora_calculada?: number;
+          numero?: number;
+          saldo_capital?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "financiamiento_cuotas_financiamiento_id_fkey";
+            columns: ["financiamiento_id"];
+            isOneToOne: false;
+            referencedRelation: "financiamientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_cuotas_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      financiamiento_eventos: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          datos: NonNullable<Json>;
+          fecha: string;
+          financiamiento_id: string;
+          id: string;
+          local_id: string;
+          tipo: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          datos?: NonNullable<Json>;
+          fecha?: string;
+          financiamiento_id: string;
+          id?: string;
+          local_id: string;
+          tipo: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          datos?: NonNullable<Json>;
+          fecha?: string;
+          financiamiento_id?: string;
+          id?: string;
+          local_id?: string;
+          tipo?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "financiamiento_eventos_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_eventos_financiamiento_id_fkey";
+            columns: ["financiamiento_id"];
+            isOneToOne: false;
+            referencedRelation: "financiamientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_eventos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      financiamiento_pago_aplicaciones: {
+        Row: {
+          capital: number;
+          created_at: string;
+          cuota_id: string;
+          financiamiento_id: string;
+          id: string;
+          interes: number;
+          local_id: string;
+          mora: number;
+          pago_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          capital?: number;
+          created_at?: string;
+          cuota_id: string;
+          financiamiento_id: string;
+          id?: string;
+          interes?: number;
+          local_id: string;
+          mora?: number;
+          pago_id: string;
+        };
+        Update: {
+          capital?: number;
+          created_at?: string;
+          cuota_id?: string;
+          financiamiento_id?: string;
+          id?: string;
+          interes?: number;
+          local_id?: string;
+          mora?: number;
+          pago_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "financiamiento_pago_aplicaciones_cuota_id_fkey";
+            columns: ["cuota_id"];
+            isOneToOne: false;
+            referencedRelation: "financiamiento_cuotas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_pago_aplicaciones_financiamiento_id_fkey";
+            columns: ["financiamiento_id"];
+            isOneToOne: false;
+            referencedRelation: "financiamientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_pago_aplicaciones_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_pago_aplicaciones_pago_id_fkey";
+            columns: ["pago_id"];
+            isOneToOne: false;
+            referencedRelation: "financiamiento_pagos";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      financiamiento_pagos: {
+        Row: {
+          anulado: boolean;
+          anulado_en: string | null;
+          anulado_por: string | null;
+          caja_movimiento_id: string | null;
+          capital_aplicado: number;
+          concepto: string;
+          created_at: string;
+          created_by: string | null;
+          fecha_efectiva: string;
+          financiamiento_id: string;
+          id: string;
+          idempotency_key: string | null;
+          interes_aplicado: number;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto: number;
+          mora_aplicada: number;
+          motivo_anulacion: string | null;
+          numero_recibo: string;
+          penalidad_aplicada: number;
+          referencia: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          caja_movimiento_id?: string | null;
+          capital_aplicado?: number;
+          concepto?: string;
+          created_at?: string;
+          created_by?: string | null;
+          fecha_efectiva?: string;
+          financiamiento_id: string;
+          id?: string;
+          idempotency_key?: string | null;
+          interes_aplicado?: number;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          monto: number;
+          mora_aplicada?: number;
+          motivo_anulacion?: string | null;
+          numero_recibo: string;
+          penalidad_aplicada?: number;
+          referencia?: string | null;
+        };
+        Update: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          caja_movimiento_id?: string | null;
+          capital_aplicado?: number;
+          concepto?: string;
+          created_at?: string;
+          created_by?: string | null;
+          fecha_efectiva?: string;
+          financiamiento_id?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          interes_aplicado?: number;
+          local_id?: string;
+          metodo_pago?: Database["public"]["Enums"]["metodo_pago"];
+          monto?: number;
+          mora_aplicada?: number;
+          motivo_anulacion?: string | null;
+          numero_recibo?: string;
+          penalidad_aplicada?: number;
+          referencia?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "financiamiento_pagos_anulado_por_fkey";
+            columns: ["anulado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_pagos_caja_movimiento_id_fkey";
+            columns: ["caja_movimiento_id"];
+            isOneToOne: false;
+            referencedRelation: "caja_movimientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_pagos_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_pagos_financiamiento_id_fkey";
+            columns: ["financiamiento_id"];
+            isOneToOne: false;
+            referencedRelation: "financiamientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamiento_pagos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      financiamientos: {
+        Row: {
+          anulado: boolean;
+          anulado_en: string | null;
+          anulado_por: string | null;
+          articulo_id: string;
+          cliente_id: string;
+          condiciones_snapshot: NonNullable<Json>;
+          contrato_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          cuota_inicial: number;
+          cuotas_pagadas: number;
+          cuotas_vencidas: number;
+          descuento: number;
+          dias_periodo: number;
+          estado: Database["public"]["Enums"]["estado_financiamiento"];
+          fecha_inicio: string;
+          frecuencia: Database["public"]["Enums"]["frecuencia_pago"];
+          id: string;
+          idempotency_key: string | null;
+          impuestos: number;
+          local_id: string;
+          metodo_amortizacion: Database["public"]["Enums"]["metodo_amortizacion"];
+          monto_financiado: number;
+          motivo_anulacion: string | null;
+          numero: string;
+          numero_cuotas: number;
+          plan_id: string;
+          precio_venta: number;
+          saldo_capital: number;
+          saldo_interes: number;
+          saldo_mora: number;
+          tasa_ea: number;
+          tasa_periodo: number;
+          total_a_pagar: number;
+          total_intereses: number;
+          total_venta: number;
+          updated_at: string;
+          updated_by: string | null;
+          valor_cuota: number;
+          venta_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          articulo_id: string;
+          cliente_id: string;
+          condiciones_snapshot: NonNullable<Json>;
+          contrato_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          cuota_inicial?: number;
+          cuotas_pagadas?: number;
+          cuotas_vencidas?: number;
+          descuento?: number;
+          dias_periodo: number;
+          estado?: Database["public"]["Enums"]["estado_financiamiento"];
+          fecha_inicio: string;
+          frecuencia: Database["public"]["Enums"]["frecuencia_pago"];
+          id?: string;
+          idempotency_key?: string | null;
+          impuestos?: number;
+          local_id: string;
+          metodo_amortizacion: Database["public"]["Enums"]["metodo_amortizacion"];
+          monto_financiado: number;
+          motivo_anulacion?: string | null;
+          numero: string;
+          numero_cuotas: number;
+          plan_id: string;
+          precio_venta: number;
+          saldo_capital: number;
+          saldo_interes?: number;
+          saldo_mora?: number;
+          tasa_ea: number;
+          tasa_periodo: number;
+          total_a_pagar: number;
+          total_intereses?: number;
+          total_venta: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          valor_cuota: number;
+          venta_id: string;
+        };
+        Update: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          articulo_id?: string;
+          cliente_id?: string;
+          condiciones_snapshot?: NonNullable<Json>;
+          contrato_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          cuota_inicial?: number;
+          cuotas_pagadas?: number;
+          cuotas_vencidas?: number;
+          descuento?: number;
+          dias_periodo?: number;
+          estado?: Database["public"]["Enums"]["estado_financiamiento"];
+          fecha_inicio?: string;
+          frecuencia?: Database["public"]["Enums"]["frecuencia_pago"];
+          id?: string;
+          idempotency_key?: string | null;
+          impuestos?: number;
+          local_id?: string;
+          metodo_amortizacion?: Database["public"]["Enums"]["metodo_amortizacion"];
+          monto_financiado?: number;
+          motivo_anulacion?: string | null;
+          numero?: string;
+          numero_cuotas?: number;
+          plan_id?: string;
+          precio_venta?: number;
+          saldo_capital?: number;
+          saldo_interes?: number;
+          saldo_mora?: number;
+          tasa_ea?: number;
+          tasa_periodo?: number;
+          total_a_pagar?: number;
+          total_intereses?: number;
+          total_venta?: number;
+          updated_at?: string;
+          updated_by?: string | null;
+          valor_cuota?: number;
+          venta_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "financiamientos_anulado_por_fkey";
+            columns: ["anulado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "articulos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_vendibles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "clientes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_clientes_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "planes_financiamiento";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "ventas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "financiamientos_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_ventas_colaborador";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       gastos: {
         Row: {
           anulado: boolean;
@@ -3298,6 +3824,101 @@ export type Database = {
             columns: ["reemplaza_id"];
             isOneToOne: false;
             referencedRelation: "planes_empeno";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      planes_financiamiento: {
+        Row: {
+          activo: boolean;
+          created_at: string;
+          created_by: string | null;
+          cuota_inicial_minima_pct: number;
+          cuota_inicial_minima_valor: number;
+          dias_gracia: number;
+          dias_periodo: number;
+          frecuencia: Database["public"]["Enums"]["frecuencia_pago"];
+          id: string;
+          local_id: string;
+          metodo_amortizacion: Database["public"]["Enums"]["metodo_amortizacion"];
+          mora_mensual: number;
+          nombre: string;
+          penalidad_pct: number;
+          plazo_max: number;
+          plazo_min: number;
+          redondeo: number;
+          reemplaza_id: string | null;
+          tasa_ea: number;
+          updated_at: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          activo?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          cuota_inicial_minima_pct?: number;
+          cuota_inicial_minima_valor?: number;
+          dias_gracia?: number;
+          dias_periodo?: number;
+          frecuencia?: Database["public"]["Enums"]["frecuencia_pago"];
+          id?: string;
+          local_id: string;
+          metodo_amortizacion?: Database["public"]["Enums"]["metodo_amortizacion"];
+          mora_mensual?: number;
+          nombre: string;
+          penalidad_pct?: number;
+          plazo_max?: number;
+          plazo_min?: number;
+          redondeo?: number;
+          reemplaza_id?: string | null;
+          tasa_ea: number;
+          updated_at?: string;
+          version?: number;
+        };
+        Update: {
+          activo?: boolean;
+          created_at?: string;
+          created_by?: string | null;
+          cuota_inicial_minima_pct?: number;
+          cuota_inicial_minima_valor?: number;
+          dias_gracia?: number;
+          dias_periodo?: number;
+          frecuencia?: Database["public"]["Enums"]["frecuencia_pago"];
+          id?: string;
+          local_id?: string;
+          metodo_amortizacion?: Database["public"]["Enums"]["metodo_amortizacion"];
+          mora_mensual?: number;
+          nombre?: string;
+          penalidad_pct?: number;
+          plazo_max?: number;
+          plazo_min?: number;
+          redondeo?: number;
+          reemplaza_id?: string | null;
+          tasa_ea?: number;
+          updated_at?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "planes_financiamiento_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_financiamiento_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_financiamiento_reemplaza_id_fkey";
+            columns: ["reemplaza_id"];
+            isOneToOne: false;
+            referencedRelation: "planes_financiamiento";
             referencedColumns: ["id"];
           },
         ];
@@ -4709,6 +5330,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      fn_actualizar_estados_cuotas: {
+        Args: { p_fecha?: string };
+        Returns: number;
+      };
       fn_actualizar_estados_empenos: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -4752,6 +5377,23 @@ export type Database = {
           p_redondeo?: number;
           p_tasa_interes_mensual?: number;
           p_tasa_mora_mensual?: number;
+        };
+        Returns: string;
+      };
+      fn_actualizar_plan_financiamiento: {
+        Args: {
+          p_cuota_inicial_minima_pct?: number;
+          p_cuota_inicial_minima_valor?: number;
+          p_dias_gracia?: number;
+          p_frecuencia?: Database["public"]["Enums"]["frecuencia_pago"];
+          p_mora_mensual?: number;
+          p_nombre?: string;
+          p_penalidad_pct?: number;
+          p_plan_id: string;
+          p_plazo_max?: number;
+          p_plazo_min?: number;
+          p_redondeo?: number;
+          p_tasa_ea?: number;
         };
         Returns: string;
       };
@@ -4853,6 +5495,10 @@ export type Database = {
         Args: { p_empeno_id: string; p_motivo: string };
         Returns: undefined;
       };
+      fn_anular_financiamiento: {
+        Args: { p_fin_id: string; p_motivo: string };
+        Returns: undefined;
+      };
       fn_anular_gasto: {
         Args: { p_gasto_id: string; p_motivo: string };
         Returns: undefined;
@@ -4884,12 +5530,32 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_calcular_liquidacion_financiamiento: {
+        Args: {
+          p_condonar_penalidad?: boolean;
+          p_fecha?: string;
+          p_fin_id: string;
+        };
+        Returns: Json;
+      };
       fn_calcular_rentabilidad: {
         Args: {
           p_articulo_id: string;
           p_descuento?: number;
           p_precio_venta: number;
           p_reserva_id?: string;
+        };
+        Returns: Json;
+      };
+      fn_calcular_tabla_financiamiento: {
+        Args: {
+          p_dias_periodo: number;
+          p_fecha_inicio: string;
+          p_metodo?: Database["public"]["Enums"]["metodo_amortizacion"];
+          p_monto: number;
+          p_numero_cuotas: number;
+          p_redondeo?: number;
+          p_tasa_ea: number;
         };
         Returns: Json;
       };
@@ -4926,6 +5592,10 @@ export type Database = {
           p_tipo: string;
           p_ultimo_numero: number;
         };
+        Returns: undefined;
+      };
+      fn_consolidar_financiamiento: {
+        Args: { p_fin_id: string };
         Returns: undefined;
       };
       fn_contar_item: {
@@ -5062,6 +5732,22 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_crear_plan_financiamiento: {
+        Args: {
+          p_cuota_inicial_minima_pct?: number;
+          p_cuota_inicial_minima_valor?: number;
+          p_dias_gracia?: number;
+          p_frecuencia: Database["public"]["Enums"]["frecuencia_pago"];
+          p_mora_mensual?: number;
+          p_nombre: string;
+          p_penalidad_pct?: number;
+          p_plazo_max: number;
+          p_plazo_min: number;
+          p_redondeo?: number;
+          p_tasa_ea: number;
+        };
+        Returns: string;
+      };
       fn_crear_reserva: {
         Args: {
           p_articulo_id: string;
@@ -5087,6 +5773,20 @@ export type Database = {
         Args: { p_plan_id: string };
         Returns: undefined;
       };
+      fn_estado_cuota_financiamiento: {
+        Args: {
+          p_capital: number;
+          p_capital_pagado: number;
+          p_dias_gracia: number;
+          p_fecha: string;
+          p_interes: number;
+          p_interes_pagado: number;
+          p_mora_calculada: number;
+          p_mora_pagada: number;
+          p_vencimiento: string;
+        };
+        Returns: Database["public"]["Enums"]["estado_cuota"];
+      };
       fn_extender_reserva: {
         Args: { p_motivo: string; p_nueva_fecha: string; p_reserva_id: string };
         Returns: undefined;
@@ -5110,6 +5810,18 @@ export type Database = {
       fn_marcar_password_temporal: {
         Args: { p_perfil_id: string };
         Returns: undefined;
+      };
+      fn_pagar_liquidacion_financiamiento: {
+        Args: {
+          p_condonar_penalidad?: boolean;
+          p_fecha?: string;
+          p_fin_id: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_motivo_condonacion?: string;
+          p_referencia?: string;
+        };
+        Returns: string;
       };
       fn_pagar_recuperacion: {
         Args: {
@@ -5138,6 +5850,10 @@ export type Database = {
       fn_recalcular_costo_articulo: {
         Args: { p_articulo_id: string };
         Returns: number;
+      };
+      fn_recalcular_mora_financiamiento: {
+        Args: { p_fecha?: string; p_fin_id: string };
+        Returns: undefined;
       };
       fn_registrar_acceso: {
         Args: { p_accion: Database["public"]["Enums"]["accion_auditoria"] };
@@ -5243,6 +5959,24 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_registrar_financiamiento: {
+        Args: {
+          p_aceptacion?: boolean;
+          p_articulo_id: string;
+          p_cliente_id: string;
+          p_cuota_inicial: number;
+          p_descuento?: number;
+          p_fecha_inicio?: string;
+          p_idempotency_key?: string;
+          p_impuestos?: number;
+          p_metodo_pago_inicial: Database["public"]["Enums"]["metodo_pago"];
+          p_numero_cuotas: number;
+          p_observaciones?: string;
+          p_plan_id: string;
+          p_precio_venta: number;
+        };
+        Returns: string;
+      };
       fn_registrar_gasto: {
         Args: {
           p_descripcion: string;
@@ -5276,6 +6010,17 @@ export type Database = {
           p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
           p_monto: number;
           p_notas?: string;
+          p_referencia?: string;
+        };
+        Returns: string;
+      };
+      fn_registrar_pago_financiamiento: {
+        Args: {
+          p_fecha?: string;
+          p_fin_id: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_monto: number;
           p_referencia?: string;
         };
         Returns: string;
@@ -5356,6 +6101,16 @@ export type Database = {
         Args: { p_anio?: number; p_local_id?: string; p_tipo: string };
         Returns: string;
       };
+      fn_simular_financiamiento: {
+        Args: {
+          p_cuota_inicial: number;
+          p_fecha_inicio?: string;
+          p_numero_cuotas: number;
+          p_plan_id: string;
+          p_precio: number;
+        };
+        Returns: Json;
+      };
       fn_upsert_parametro: {
         Args: {
           p_clave: string;
@@ -5406,6 +6161,10 @@ export type Database = {
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_superadmin: { Args: Record<PropertyKey, never>; Returns: boolean };
       rpc_caja_actual: { Args: Record<PropertyKey, never>; Returns: Json };
+      rpc_cartera_financiamiento: {
+        Args: { p_desde?: string; p_hasta?: string };
+        Returns: Json;
+      };
       rpc_dashboard_local: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_reporte_periodo: {
         Args: { p_desde: string; p_hasta: string };
@@ -5437,6 +6196,8 @@ export type Database = {
         | "traspaso"
         | "otro";
       condicion_articulo: "nuevo" | "usado" | "reparado" | "para_repuestos";
+      estado_ahorro:
+        "activo" | "meta_alcanzada" | "aplicado" | "retirado" | "cancelado";
       estado_articulo:
         | "disponible"
         | "reservado"
@@ -5453,6 +6214,8 @@ export type Database = {
       estado_checklist: "abierto" | "en_conteo" | "cerrado" | "anulado";
       estado_cliente: "activo" | "inactivo" | "bloqueado";
       estado_compra: "confirmada" | "anulada";
+      estado_cuota:
+        "pendiente" | "parcial" | "pagada" | "vencida" | "condonada";
       estado_empeno:
         | "activo"
         | "proximo"
@@ -5463,6 +6226,14 @@ export type Database = {
         | "anulado";
       estado_entrega: "pendiente" | "entregada" | "incidencia" | "anulada";
       estado_factura: "borrador" | "emitida" | "anulada";
+      estado_financiamiento:
+        | "activo"
+        | "al_dia"
+        | "en_mora"
+        | "pagado"
+        | "refinanciado"
+        | "castigado"
+        | "anulado";
       estado_gasto: "registrado" | "pagado" | "anulado";
       estado_item_checklist:
         | "pendiente"
@@ -5476,6 +6247,8 @@ export type Database = {
       estado_venta: "confirmada" | "pagada" | "anulada" | "devuelta";
       estado_verificacion_pago:
         "pendiente" | "verificado" | "rechazado" | "no_requiere";
+      frecuencia_pago: "diaria" | "semanal" | "quincenal" | "mensual";
+      metodo_amortizacion: "frances" | "flat";
       metodo_pago:
         | "efectivo"
         | "transferencia"
@@ -5498,6 +6271,8 @@ export type Database = {
         | "financiamiento"
         | "ahorro"
         | "nota_credito";
+      tipo_movimiento_ahorro:
+        "aporte" | "retiro" | "interes" | "aplicacion" | "ajuste";
       tipo_movimiento_caja: "ingreso" | "egreso" | "ajuste";
       tipo_movimiento_inventario:
         | "entrada"
@@ -5662,6 +6437,13 @@ export const Constants = {
         "otro",
       ],
       condicion_articulo: ["nuevo", "usado", "reparado", "para_repuestos"],
+      estado_ahorro: [
+        "activo",
+        "meta_alcanzada",
+        "aplicado",
+        "retirado",
+        "cancelado",
+      ],
       estado_articulo: [
         "disponible",
         "reservado",
@@ -5679,6 +6461,7 @@ export const Constants = {
       estado_checklist: ["abierto", "en_conteo", "cerrado", "anulado"],
       estado_cliente: ["activo", "inactivo", "bloqueado"],
       estado_compra: ["confirmada", "anulada"],
+      estado_cuota: ["pendiente", "parcial", "pagada", "vencida", "condonada"],
       estado_empeno: [
         "activo",
         "proximo",
@@ -5690,6 +6473,15 @@ export const Constants = {
       ],
       estado_entrega: ["pendiente", "entregada", "incidencia", "anulada"],
       estado_factura: ["borrador", "emitida", "anulada"],
+      estado_financiamiento: [
+        "activo",
+        "al_dia",
+        "en_mora",
+        "pagado",
+        "refinanciado",
+        "castigado",
+        "anulado",
+      ],
       estado_gasto: ["registrado", "pagado", "anulado"],
       estado_item_checklist: [
         "pendiente",
@@ -5708,6 +6500,8 @@ export const Constants = {
         "rechazado",
         "no_requiere",
       ],
+      frecuencia_pago: ["diaria", "semanal", "quincenal", "mensual"],
+      metodo_amortizacion: ["frances", "flat"],
       metodo_pago: [
         "efectivo",
         "transferencia",
@@ -5736,6 +6530,13 @@ export const Constants = {
         "financiamiento",
         "ahorro",
         "nota_credito",
+      ],
+      tipo_movimiento_ahorro: [
+        "aporte",
+        "retiro",
+        "interes",
+        "aplicacion",
+        "ajuste",
       ],
       tipo_movimiento_caja: ["ingreso", "egreso", "ajuste"],
       tipo_movimiento_inventario: [
