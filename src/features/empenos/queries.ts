@@ -110,6 +110,8 @@ export async function getEmpenoDetalle(id: string) {
   const supabase = await createClient();
   const esColaborador = ctx.app.rol === "colaborador";
 
+  await supabase.rpc("fn_actualizar_estados_empenos");
+
   const empenoResult = await supabase
     .from("empenos")
     .select("*")
