@@ -10,7 +10,7 @@ Supabase.
 
 ## Estado
 
-**Fase actual:** F4 · Financiamiento.
+**Fase actual:** F4 · Financiamiento y ahorro.
 
 Ya está listo:
 
@@ -28,7 +28,7 @@ Ya está listo:
   locales, perfiles, roles, RLS, auditoría particionada, consecutivos,
   idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
   `.supabase_sql/`.
-- Tests pgTAP de 29 archivos (467 aserciones) en verde.
+- Tests pgTAP de 33 archivos (560 aserciones) en verde.
 - **UI de administración (spec 002):** locales, usuarios con clave temporal,
   configuración, perfil, MFA TOTP obligatorio y auditoría.
 - **Storage privado (spec 003):** buckets privados, documentos con hash,
@@ -52,14 +52,17 @@ Ya está listo:
 - **Financiamiento (spec 009):** planes con tasa EA, simulador, venta financiada
   con cuota inicial, tabla francesa, pagos, mora, cartera/aging, pago anticipado,
   contrato, paz y salvo y anulación.
+- **Ahorro programado (spec 010):** planes con meta y calendario, aportes con
+  caja y recibo, interés opcional, retiros con penalidad, cancelación/anulación,
+  capacidad de compra y conversión a contado o financiamiento sin doble caja.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 95 tests unitarios y 6 E2E de humo con Playwright.
+- 103 tests unitarios y 6 E2E de humo con Playwright.
 
-**F1, F2 y F3 completos; F4 financiamiento completo**, pendiente UAT formal de
-empeños y financiamiento. Después: ahorro programado (spec 010), devoluciones,
-contacto de cartera y alta rápida de cliente. Cuando el proyecto supere ~70 %,
-se hará una revisión de pulido visual/frontend usando `find-skills` para
-encontrar skills de diseño verificadas.
+**F1, F2, F3 y F4 completos**, pendiente UAT formal de empeños, financiamiento y
+ahorro. Después: devoluciones de ventas entregadas, contacto de cartera, alta
+rápida de cliente y cierre de F5. Cuando el proyecto supere ~70 %, se hará una
+revisión de pulido visual/frontend usando `find-skills` para encontrar skills de
+diseño verificadas.
 
 ## Requisitos
 

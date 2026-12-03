@@ -11,10 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  getReporte,
-  getReporteDetalle,
-} from "@/features/reportes/queries";
+import { getReporte, getReporteDetalle } from "@/features/reportes/queries";
 import { requireProfile } from "@/lib/auth/guards";
 import { formatBusinessDate, todayBusinessDate } from "@/lib/dates";
 import { formatCOP } from "@/lib/money";
@@ -61,13 +58,25 @@ export default async function ReportesPage({
           <label htmlFor="desde" className="text-text-muted text-xs">
             Desde
           </label>
-          <Input id="desde" name="desde" type="date" defaultValue={desde} className="h-10" />
+          <Input
+            id="desde"
+            name="desde"
+            type="date"
+            defaultValue={desde}
+            className="h-10"
+          />
         </div>
         <div className="space-y-1">
           <label htmlFor="hasta" className="text-text-muted text-xs">
             Hasta
           </label>
-          <Input id="hasta" name="hasta" type="date" defaultValue={hasta} className="h-10" />
+          <Input
+            id="hasta"
+            name="hasta"
+            type="date"
+            defaultValue={hasta}
+            className="h-10"
+          />
         </div>
         <div className="flex items-end">
           <Button type="submit" className="h-10">
@@ -84,21 +93,63 @@ export default async function ReportesPage({
       ) : (
         <>
           {reporte.caja_abierta ? (
-            <div className="border-info-border bg-info-surface rounded-xl border p-3 text-sm text-info">
+            <div className="border-info-border bg-info-surface text-info rounded-xl border p-3 text-sm">
               Hay una caja abierta: las cifras de caja son preliminares hasta el
               cierre.
             </div>
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi title="Ventas netas" value={formatCOP(reporte.ventas_total)} detail={`${reporte.ventas_count} venta(s)`} />
-            <Kpi title="Costo de ventas" value={formatCOP(reporte.costo_ventas)} detail="Costo congelado" />
-            <Kpi title="Utilidad bruta" value={formatCOP(reporte.utilidad_bruta)} detail="Ventas - costo" />
-            <Kpi title="Utilidad neta" value={formatCOP(reporte.utilidad_neta)} detail="Bruta - gastos - nómina" />
-            <Kpi title="Compras" value={formatCOP(reporte.compras_total)} detail={`${reporte.compras_count} compra(s)`} />
-            <Kpi title="Gastos" value={formatCOP(reporte.gastos_total)} detail="Gastos operativos" />
-            <Kpi title="Nómina" value={formatCOP(reporte.nomina_total)} detail="Pagos del período" />
-            <Kpi title="Flujo de caja" value={formatCOP(reporte.flujo_total)} detail={`Efectivo ${formatCOP(reporte.flujo_efectivo)}`} />
+            <Kpi
+              title="Ventas netas"
+              value={formatCOP(reporte.ventas_total)}
+              detail={`${reporte.ventas_count} venta(s)`}
+            />
+            <Kpi
+              title="Costo de ventas"
+              value={formatCOP(reporte.costo_ventas)}
+              detail="Costo congelado"
+            />
+            <Kpi
+              title="Utilidad bruta"
+              value={formatCOP(reporte.utilidad_bruta)}
+              detail="Ventas - costo"
+            />
+            <Kpi
+              title="Utilidad neta"
+              value={formatCOP(reporte.utilidad_neta)}
+              detail="Bruta - gastos - nómina"
+            />
+            <Kpi
+              title="Compras"
+              value={formatCOP(reporte.compras_total)}
+              detail={`${reporte.compras_count} compra(s)`}
+            />
+            <Kpi
+              title="Gastos"
+              value={formatCOP(reporte.gastos_total)}
+              detail="Gastos operativos"
+            />
+            <Kpi
+              title="Nómina"
+              value={formatCOP(reporte.nomina_total)}
+              detail="Pagos del período"
+            />
+            <Kpi
+              title="Flujo operativo"
+              value={formatCOP(reporte.flujo_total)}
+              detail={`Efectivo ${formatCOP(reporte.flujo_efectivo)}`}
+            />
+            <Kpi
+              title="Ahorro neto"
+              value={formatCOP(reporte.ahorro_neto)}
+              detail={`Aportes ${formatCOP(reporte.ahorro_aportes)} · Retiros ${formatCOP(reporte.ahorro_retiros)}`}
+            />
+            <Kpi
+              title="Flujo total de caja"
+              value={formatCOP(reporte.flujo_caja_total)}
+              detail="Operativo + ahorro"
+            />
             <Kpi
               title="Pagos por verificar"
               value={String(reporte.pagos_pendientes_count)}
@@ -110,7 +161,8 @@ export default async function ReportesPage({
             <CardHeader>
               <CardTitle>Pagos por método</CardTitle>
               <CardDescription>
-                Ingresos y egresos de caja del período, sin anulados.
+                Ingresos y egresos operativos del período. El ahorro se muestra
+                separado para no inflar ventas ni utilidad.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -128,8 +180,62 @@ export default async function ReportesPage({
                   </thead>
                   <tbody>
                     {reporte.por_metodo.map((metodo) => (
-                      <tr key={metodo.metodo_pago} className="border-border border-b">
-                        <td className="py-2 capitalize">{metodo.metodo_pago}</td>
+                      <tr
+                        key={metodo.metodo_pago}
+                        className="border-border border-b"
+                      >
+                        <td className="py-2 capitalize">
+                          {metodo.metodo_pago}
+                        </td>
+                        <td className="money py-2 text-right">
+                          {formatCOP(metodo.ingresos)}
+                        </td>
+                        <td className="money py-2 text-right">
+                          {formatCOP(metodo.egresos)}
+                        </td>
+                        <td className="money py-2 text-right">
+                          {formatCOP(metodo.ingresos - metodo.egresos)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="ring-border">
+            <CardHeader>
+              <CardTitle>Ahorro por método</CardTitle>
+              <CardDescription>
+                Aportes y retiros del pasivo de ahorro, separados del flujo
+                operativo.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {reporte.por_metodo_ahorro.length === 0 ? (
+                <p className="text-text-muted text-sm">
+                  Sin movimientos de ahorro.
+                </p>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-border text-text-muted border-b text-left text-xs">
+                      <th className="pb-2 font-medium">Método</th>
+                      <th className="pb-2 text-right font-medium">Aportes</th>
+                      <th className="pb-2 text-right font-medium">Retiros</th>
+                      <th className="pb-2 text-right font-medium">Neto</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {reporte.por_metodo_ahorro.map((metodo) => (
+                      <tr
+                        key={metodo.metodo_pago}
+                        className="border-border border-b"
+                      >
+                        <td className="py-2 capitalize">
+                          {metodo.metodo_pago}
+                        </td>
                         <td className="money py-2 text-right">
                           {formatCOP(metodo.ingresos)}
                         </td>
@@ -206,8 +312,13 @@ export default async function ReportesPage({
                         key={gasto.id}
                         className="border-border flex justify-between gap-2 border-b py-1 text-xs last:border-b-0"
                       >
-                        <span className={gasto.anulado ? "line-through opacity-60" : ""}>
-                          {formatBusinessDate(gasto.fecha_efectiva)} · {gasto.descripcion}
+                        <span
+                          className={
+                            gasto.anulado ? "line-through opacity-60" : ""
+                          }
+                        >
+                          {formatBusinessDate(gasto.fecha_efectiva)} ·{" "}
+                          {gasto.descripcion}
                         </span>
                         <span className="money">{formatCOP(gasto.monto)}</span>
                       </div>
@@ -231,10 +342,19 @@ export default async function ReportesPage({
                         key={pago.id}
                         className="border-border flex justify-between gap-2 border-b py-1 text-xs last:border-b-0"
                       >
-                        <span className={pago.estado === "anulado" ? "line-through opacity-60" : ""}>
-                          {formatBusinessDate(pago.fecha_efectiva)} · {pago.estado}
+                        <span
+                          className={
+                            pago.estado === "anulado"
+                              ? "line-through opacity-60"
+                              : ""
+                          }
+                        >
+                          {formatBusinessDate(pago.fecha_efectiva)} ·{" "}
+                          {pago.estado}
                         </span>
-                        <span className="money">{formatCOP(pago.monto_total)}</span>
+                        <span className="money">
+                          {formatCOP(pago.monto_total)}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -246,7 +366,9 @@ export default async function ReportesPage({
           <Card className="ring-border">
             <CardHeader>
               <CardTitle>Movimientos de caja</CardTitle>
-              <CardDescription>Últimos 100 movimientos del período.</CardDescription>
+              <CardDescription>
+                Últimos 100 movimientos del período.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {detalle.caja.length === 0 ? (
@@ -273,9 +395,15 @@ export default async function ReportesPage({
                           <td className="py-1.5 pr-2 text-xs">
                             {formatBusinessDate(movimiento.fecha_efectiva)}
                           </td>
-                          <td className="py-1.5 pr-2 text-xs">{movimiento.tipo}</td>
-                          <td className="py-1.5 pr-2 text-xs">{movimiento.categoria}</td>
-                          <td className="py-1.5 pr-2 text-xs">{movimiento.metodo_pago}</td>
+                          <td className="py-1.5 pr-2 text-xs">
+                            {movimiento.tipo}
+                          </td>
+                          <td className="py-1.5 pr-2 text-xs">
+                            {movimiento.categoria}
+                          </td>
+                          <td className="py-1.5 pr-2 text-xs">
+                            {movimiento.metodo_pago}
+                          </td>
                           <td className="max-w-64 truncate py-1.5 pr-2 text-xs">
                             {movimiento.descripcion}
                           </td>
@@ -335,10 +463,15 @@ function DetalleTabla({
           key={row.id}
           className="border-border flex flex-wrap items-center justify-between gap-2 border-b py-1 text-xs last:border-b-0"
         >
-          <Link href={row.href} className="text-info underline-offset-2 hover:underline">
+          <Link
+            href={row.href}
+            className="text-info underline-offset-2 hover:underline"
+          >
             {row.titulo}
           </Link>
-          <span className="text-text-muted">{formatBusinessDate(row.fecha)}</span>
+          <span className="text-text-muted">
+            {formatBusinessDate(row.fecha)}
+          </span>
           <span className="text-text-muted">{row.estado}</span>
           <span className="money">{formatCOP(row.monto)}</span>
         </div>

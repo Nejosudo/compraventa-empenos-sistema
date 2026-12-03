@@ -7,6 +7,7 @@ import {
   HandCoins,
   Landmark,
   LayoutDashboard,
+  PiggyBank,
   ReceiptText,
   Settings2,
   ShieldCheck,
@@ -86,6 +87,12 @@ export const navigation: NavGroup[] = [
         href: "/financiamientos",
         label: "Financiamientos",
         icon: Banknote,
+        roles: ["administrador", "colaborador"],
+      },
+      {
+        href: "/ahorros",
+        label: "Ahorros",
+        icon: PiggyBank,
         roles: ["administrador", "colaborador"],
       },
       {

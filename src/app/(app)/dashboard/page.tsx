@@ -1,11 +1,13 @@
 import Link from "next/link";
 import {
   AlertTriangle,
+  Banknote,
   Boxes,
   CalendarClock,
   CircleDollarSign,
   ClipboardCheck,
   Landmark,
+  PiggyBank,
   ShoppingCart,
   Wallet,
 } from "lucide-react";
@@ -118,7 +120,10 @@ export default async function DashboardPage() {
 
       {!status.schemaReady ? (
         <div className="border-warning-border bg-warning-surface text-warning flex gap-3 rounded-xl border p-4">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <AlertTriangle
+            className="mt-0.5 size-4 shrink-0"
+            aria-hidden="true"
+          />
           <div className="space-y-1 text-sm">
             <p className="font-medium">El esquema base aún no está aplicado</p>
             <p className="text-warning/90">
@@ -156,12 +161,12 @@ export default async function DashboardPage() {
             <KpiCard
               title="Caja"
               value={
-                data.caja_abierta
-                  ? formatCOP(data.caja_saldo)
-                  : "Caja cerrada"
+                data.caja_abierta ? formatCOP(data.caja_saldo) : "Caja cerrada"
               }
               description={
-                data.caja_abierta ? "Saldo esperado del turno" : "Abre caja para operar"
+                data.caja_abierta
+                  ? "Saldo esperado del turno"
+                  : "Abre caja para operar"
               }
               href="/caja"
               icon={<Wallet className="size-4" aria-hidden="true" />}
@@ -194,7 +199,9 @@ export default async function DashboardPage() {
                   value={formatCOP(data.utilidad_mes ?? 0)}
                   description="Utilidad bruta congelada de ventas"
                   href="/reportes"
-                  icon={<CircleDollarSign className="size-4" aria-hidden="true" />}
+                  icon={
+                    <CircleDollarSign className="size-4" aria-hidden="true" />
+                  }
                 />
                 <KpiCard
                   title="Inventario disponible"
@@ -218,6 +225,20 @@ export default async function DashboardPage() {
               description={`${data.empenos_vencidos} vencido(s) · ${data.empenos_recuperacion} en recuperación`}
               href="/empenos"
               icon={<Landmark className="size-4" aria-hidden="true" />}
+            />
+            <KpiCard
+              title="Financiamientos activos"
+              value={String(data.financiamientos_activos ?? 0)}
+              description={`${data.financiamientos_vencidos ?? 0} en mora`}
+              href="/financiamientos"
+              icon={<Banknote className="size-4" aria-hidden="true" />}
+            />
+            <KpiCard
+              title="Ahorro programado"
+              value={formatCOP(data.ahorro_saldo ?? 0)}
+              description={`${data.ahorros_activos ?? 0} plan(es) activo(s)`}
+              href="/ahorros"
+              icon={<PiggyBank className="size-4" aria-hidden="true" />}
             />
           </div>
 
@@ -245,6 +266,12 @@ export default async function DashboardPage() {
                 <Link href="/ventas">Ventas</Link>
               </Button>
               <Button asChild variant="outline">
+                <Link href="/financiamientos">Financiamientos</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/ahorros">Ahorros</Link>
+              </Button>
+              <Button asChild variant="outline">
                 <Link href="/caja">Caja</Link>
               </Button>
             </CardContent>
@@ -270,7 +297,7 @@ function KpiCard({
 }) {
   return (
     <Link href={href} className="block">
-      <Card className="ring-border h-full transition-colors hover:border-primary-300">
+      <Card className="ring-border hover:border-primary-300 h-full transition-colors">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <CardTitle className="text-sm">{title}</CardTitle>
           <span className="text-text-muted">{icon}</span>

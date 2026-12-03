@@ -65,6 +65,12 @@ test("las rutas de caja, compras y ventas redirigen al login sin sesión", async
   await page.goto("/financiamientos/simulador");
   await expect(page).toHaveURL(/\/login/);
 
+  await page.goto("/ahorros");
+  await expect(page).toHaveURL(/\/login/);
+
+  await page.goto("/ahorros/nuevo");
+  await expect(page).toHaveURL(/\/login/);
+
   await page.goto("/reportes");
   await expect(page).toHaveURL(/\/login/);
 

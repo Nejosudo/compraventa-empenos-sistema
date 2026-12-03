@@ -21,6 +21,10 @@ export type DashboardData = {
   empenos_proximos: number;
   empenos_vencidos: number;
   empenos_recuperacion: number;
+  financiamientos_activos: number;
+  financiamientos_vencidos: number;
+  ahorros_activos: number;
+  ahorro_saldo: number;
 };
 
 export type ReporteData = {
@@ -37,9 +41,18 @@ export type ReporteData = {
   utilidad_neta: number;
   flujo_total: number;
   flujo_efectivo: number;
+  ahorro_aportes: number;
+  ahorro_retiros: number;
+  ahorro_neto: number;
+  flujo_caja_total: number;
   pagos_pendientes_count: number;
   pagos_pendientes_total: number;
   por_metodo: Array<{
+    metodo_pago: string;
+    ingresos: number;
+    egresos: number;
+  }>;
+  por_metodo_ahorro: Array<{
     metodo_pago: string;
     ingresos: number;
     egresos: number;
@@ -53,6 +66,7 @@ export async function getDashboard(): Promise<{
 }> {
   await requireProfile();
   const supabase = await createClient();
+  await supabase.rpc("fn_actualizar_intereses_ahorro");
   const { data, error } = await supabase.rpc("rpc_dashboard_local");
 
   if (error || !data) {

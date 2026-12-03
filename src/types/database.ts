@@ -9,6 +9,214 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      ahorro_aplicaciones: {
+        Row: {
+          anulado: boolean;
+          anulado_en: string | null;
+          anulado_por: string | null;
+          created_at: string;
+          created_by: string | null;
+          fecha: string;
+          financiamiento_id: string | null;
+          id: string;
+          idempotency_key: string | null;
+          local_id: string;
+          monto_aplicado: number;
+          motivo_anulacion: string | null;
+          plan_id: string;
+          venta_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          fecha?: string;
+          financiamiento_id?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id: string;
+          monto_aplicado: number;
+          motivo_anulacion?: string | null;
+          plan_id: string;
+          venta_id?: string | null;
+        };
+        Update: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          fecha?: string;
+          financiamiento_id?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id?: string;
+          monto_aplicado?: number;
+          motivo_anulacion?: string | null;
+          plan_id?: string;
+          venta_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ahorro_aplicaciones_anulado_por_fkey";
+            columns: ["anulado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_aplicaciones_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_aplicaciones_financiamiento_id_fkey";
+            columns: ["financiamiento_id"];
+            isOneToOne: false;
+            referencedRelation: "financiamientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_aplicaciones_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_aplicaciones_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "planes_ahorro";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_aplicaciones_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "ventas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_aplicaciones_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_ventas_colaborador";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      ahorro_movimientos: {
+        Row: {
+          anulado: boolean;
+          anulado_en: string | null;
+          anulado_por: string | null;
+          caja_movimiento_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          fecha_efectiva: string;
+          id: string;
+          idempotency_key: string | null;
+          local_id: string;
+          metodo_pago: Database["public"]["Enums"]["metodo_pago"] | null;
+          monto: number;
+          motivo_anulacion: string | null;
+          neto_pagado: number;
+          observacion: string | null;
+          penalidad: number;
+          plan_id: string;
+          recibo: string | null;
+          referencia: string | null;
+          tipo: Database["public"]["Enums"]["tipo_movimiento_ahorro"];
+        };
+        ComputedFields: never;
+        Insert: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          caja_movimiento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          fecha_efectiva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id: string;
+          metodo_pago?: Database["public"]["Enums"]["metodo_pago"] | null;
+          monto: number;
+          motivo_anulacion?: string | null;
+          neto_pagado?: number;
+          observacion?: string | null;
+          penalidad?: number;
+          plan_id: string;
+          recibo?: string | null;
+          referencia?: string | null;
+          tipo: Database["public"]["Enums"]["tipo_movimiento_ahorro"];
+        };
+        Update: {
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          caja_movimiento_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          fecha_efectiva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id?: string;
+          metodo_pago?: Database["public"]["Enums"]["metodo_pago"] | null;
+          monto?: number;
+          motivo_anulacion?: string | null;
+          neto_pagado?: number;
+          observacion?: string | null;
+          penalidad?: number;
+          plan_id?: string;
+          recibo?: string | null;
+          referencia?: string | null;
+          tipo?: Database["public"]["Enums"]["tipo_movimiento_ahorro"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ahorro_movimientos_anulado_por_fkey";
+            columns: ["anulado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_movimientos_caja_movimiento_id_fkey";
+            columns: ["caja_movimiento_id"];
+            isOneToOne: false;
+            referencedRelation: "caja_movimientos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_movimientos_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_movimientos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ahorro_movimientos_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "planes_ahorro";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       articulo_bloqueos: {
         Row: {
           articulo_id: string;
@@ -3745,6 +3953,180 @@ export type Database = {
           },
         ];
       };
+      planes_ahorro: {
+        Row: {
+          aceptado_en: string | null;
+          anulado: boolean;
+          anulado_en: string | null;
+          anulado_por: string | null;
+          articulo_objetivo_id: string | null;
+          cliente_id: string;
+          condiciones_snapshot: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          cuota: number;
+          dias_periodo: number;
+          estado: Database["public"]["Enums"]["estado_ahorro"];
+          fecha_estimada_meta: string;
+          fecha_inicio: string;
+          frecuencia: Database["public"]["Enums"]["frecuencia_pago"];
+          id: string;
+          idempotency_key: string | null;
+          interes_acumulado: number;
+          local_id: string;
+          meta_monto: number;
+          motivo_anulacion: string | null;
+          numero: string;
+          penalidad_retiro_pct: number;
+          saldo_actual: number;
+          tasa_ea: number;
+          total_aplicado: number;
+          total_aportado: number;
+          total_retirado: number;
+          ultimo_interes_en: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          aceptado_en?: string | null;
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          articulo_objetivo_id?: string | null;
+          cliente_id: string;
+          condiciones_snapshot: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          cuota: number;
+          dias_periodo?: number;
+          estado?: Database["public"]["Enums"]["estado_ahorro"];
+          fecha_estimada_meta: string;
+          fecha_inicio?: string;
+          frecuencia?: Database["public"]["Enums"]["frecuencia_pago"];
+          id?: string;
+          idempotency_key?: string | null;
+          interes_acumulado?: number;
+          local_id: string;
+          meta_monto: number;
+          motivo_anulacion?: string | null;
+          numero: string;
+          penalidad_retiro_pct?: number;
+          saldo_actual?: number;
+          tasa_ea?: number;
+          total_aplicado?: number;
+          total_aportado?: number;
+          total_retirado?: number;
+          ultimo_interes_en?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          aceptado_en?: string | null;
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          articulo_objetivo_id?: string | null;
+          cliente_id?: string;
+          condiciones_snapshot?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          cuota?: number;
+          dias_periodo?: number;
+          estado?: Database["public"]["Enums"]["estado_ahorro"];
+          fecha_estimada_meta?: string;
+          fecha_inicio?: string;
+          frecuencia?: Database["public"]["Enums"]["frecuencia_pago"];
+          id?: string;
+          idempotency_key?: string | null;
+          interes_acumulado?: number;
+          local_id?: string;
+          meta_monto?: number;
+          motivo_anulacion?: string | null;
+          numero?: string;
+          penalidad_retiro_pct?: number;
+          saldo_actual?: number;
+          tasa_ea?: number;
+          total_aplicado?: number;
+          total_aportado?: number;
+          total_retirado?: number;
+          ultimo_interes_en?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "planes_ahorro_anulado_por_fkey";
+            columns: ["anulado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_ahorro_articulo_objetivo_id_fkey";
+            columns: ["articulo_objetivo_id"];
+            isOneToOne: false;
+            referencedRelation: "articulos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_ahorro_articulo_objetivo_id_fkey";
+            columns: ["articulo_objetivo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_ahorro_articulo_objetivo_id_fkey";
+            columns: ["articulo_objetivo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_ahorro_articulo_objetivo_id_fkey";
+            columns: ["articulo_objetivo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_vendibles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_ahorro_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "clientes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_ahorro_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_clientes_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_ahorro_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_ahorro_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "planes_ahorro_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       planes_empeno: {
         Row: {
           activo: boolean;
@@ -5279,6 +5661,10 @@ export type Database = {
         Args: { p_alcance?: Json; p_nombre: string };
         Returns: string;
       };
+      fn_acreditar_interes_ahorro: {
+        Args: { p_fecha?: string; p_plan_id: string };
+        Returns: number;
+      };
       fn_actualizar_articulo: {
         Args: {
           p_anio?: number;
@@ -5338,6 +5724,10 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: number;
       };
+      fn_actualizar_intereses_ahorro: {
+        Args: { p_fecha?: string };
+        Returns: number;
+      };
       fn_actualizar_local: {
         Args: {
           p_ciudad?: string;
@@ -5363,6 +5753,17 @@ export type Database = {
           p_perfil_id: string;
           p_rol?: Database["public"]["Enums"]["rol_usuario"];
           p_telefono?: string;
+        };
+        Returns: undefined;
+      };
+      fn_actualizar_plan_ahorro: {
+        Args: {
+          p_cuota?: number;
+          p_frecuencia?: Database["public"]["Enums"]["frecuencia_pago"];
+          p_meta_monto?: number;
+          p_penalidad_retiro_pct?: number;
+          p_plan_id: string;
+          p_tasa_ea?: number;
         };
         Returns: undefined;
       };
@@ -5487,6 +5888,10 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_anular_ahorro: {
+        Args: { p_motivo: string; p_plan_id: string };
+        Returns: undefined;
+      };
       fn_anular_compra: {
         Args: { p_compra_id: string; p_motivo: string };
         Returns: undefined;
@@ -5514,6 +5919,19 @@ export type Database = {
       fn_anular_venta: {
         Args: { p_motivo: string; p_venta_id: string };
         Returns: undefined;
+      };
+      fn_aplicar_ahorro: {
+        Args: {
+          p_articulo_id: string;
+          p_fecha?: string;
+          p_idempotency_key?: string;
+          p_metodo_pago_inicial?: Database["public"]["Enums"]["metodo_pago"];
+          p_modalidad: string;
+          p_numero_cuotas?: number;
+          p_plan_financiamiento_id?: string;
+          p_plan_id: string;
+        };
+        Returns: Json;
       };
       fn_auditoria_asegurar_particion: {
         Args: { p_mes: string };
@@ -5547,6 +5965,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      fn_calcular_retiro_ahorro: {
+        Args: { p_monto: number; p_plan_id: string };
+        Returns: Json;
+      };
       fn_calcular_tabla_financiamiento: {
         Args: {
           p_dias_periodo: number;
@@ -5559,10 +5981,23 @@ export type Database = {
         };
         Returns: Json;
       };
+      fn_calendario_ahorro: { Args: { p_plan_id: string }; Returns: Json };
+      fn_cancelar_ahorro: {
+        Args: {
+          p_fecha_efectiva?: string;
+          p_idempotency_key?: string;
+          p_identidad_verificada?: boolean;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_motivo: string;
+          p_plan_id: string;
+        };
+        Returns: string;
+      };
       fn_cancelar_reserva: {
         Args: { p_motivo: string; p_reserva_id: string };
         Returns: undefined;
       };
+      fn_capacidad_compra: { Args: { p_plan_id: string }; Returns: Json };
       fn_cerrar_caja: {
         Args: {
           p_observaciones?: string;
@@ -5719,6 +6154,21 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_crear_plan_ahorro: {
+        Args: {
+          p_aceptacion?: boolean;
+          p_articulo_objetivo_id?: string;
+          p_cliente_id: string;
+          p_cuota: number;
+          p_fecha_inicio?: string;
+          p_frecuencia: Database["public"]["Enums"]["frecuencia_pago"];
+          p_idempotency_key?: string;
+          p_meta_monto: number;
+          p_penalidad_retiro_pct?: number;
+          p_tasa_ea?: number;
+        };
+        Returns: string;
+      };
       fn_crear_plan_empeno: {
         Args: {
           p_cargo_admin?: number;
@@ -5859,6 +6309,18 @@ export type Database = {
         Args: { p_accion: Database["public"]["Enums"]["accion_auditoria"] };
         Returns: undefined;
       };
+      fn_registrar_aporte_ahorro: {
+        Args: {
+          p_fecha_efectiva?: string;
+          p_idempotency_key?: string;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_monto: number;
+          p_observacion?: string;
+          p_plan_id: string;
+          p_referencia?: string;
+        };
+        Returns: string;
+      };
       fn_registrar_auditoria: {
         Args: {
           p_accion: Database["public"]["Enums"]["accion_auditoria"];
@@ -5974,6 +6436,7 @@ export type Database = {
           p_observaciones?: string;
           p_plan_id: string;
           p_precio_venta: number;
+          p_saldo_favor_id?: string;
         };
         Returns: string;
       };
@@ -6089,6 +6552,18 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_retirar_ahorro: {
+        Args: {
+          p_fecha_efectiva?: string;
+          p_idempotency_key?: string;
+          p_identidad_verificada?: boolean;
+          p_metodo_pago: Database["public"]["Enums"]["metodo_pago"];
+          p_monto: number;
+          p_motivo: string;
+          p_plan_id: string;
+        };
+        Returns: string;
+      };
       fn_reversar_movimiento_caja: {
         Args: {
           p_motivo: string;
@@ -6160,6 +6635,7 @@ export type Database = {
       is_colaborador: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_superadmin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      rpc_ahorro_detalle: { Args: { p_plan_id: string }; Returns: Json };
       rpc_caja_actual: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_cartera_financiamiento: {
         Args: { p_desde?: string; p_hasta?: string };
