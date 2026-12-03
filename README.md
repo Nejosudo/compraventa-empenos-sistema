@@ -55,11 +55,11 @@ Ya está listo:
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
 - 95 tests unitarios y 6 E2E de humo con Playwright.
 
-**F1, F2, F3 y F4 completos**, pendiente UAT formal de empeños y
-financiamiento. Después: ahorro programado (spec 010), devoluciones, contacto de
-cartera y alta rápida de cliente. Cuando el proyecto supere ~70 %, se hará una
-revisión de pulido visual/frontend usando `find-skills` para encontrar skills de
-diseño verificadas.
+**F1, F2 y F3 completos; F4 financiamiento completo**, pendiente UAT formal de
+empeños y financiamiento. Después: ahorro programado (spec 010), devoluciones,
+contacto de cartera y alta rápida de cliente. Cuando el proyecto supere ~70 %,
+se hará una revisión de pulido visual/frontend usando `find-skills` para
+encontrar skills de diseño verificadas.
 
 ## Requisitos
 
