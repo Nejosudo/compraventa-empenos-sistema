@@ -1,5 +1,7 @@
 // @vitest-environment node
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -37,6 +39,17 @@ describe("renderContratoPdf", () => {
         ],
       },
       snapshotHash: "a".repeat(64),
+      branding: {
+        logo: readFileSync(
+          join(process.cwd(), "public/contratos/logo-barbosa.png"),
+        ),
+        watermark: readFileSync(
+          join(process.cwd(), "public/contratos/marca-agua-barbosa.png"),
+        ),
+        stamp: readFileSync(
+          join(process.cwd(), "public/contratos/sello-barbosa.png"),
+        ),
+      },
     });
 
     expect(buffer.subarray(0, 4).toString()).toBe("%PDF");

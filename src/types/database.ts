@@ -1813,6 +1813,55 @@ export type Database = {
           },
         ];
       };
+      configuracion_documentos: {
+        Row: {
+          encabezado_texto: string | null;
+          local_id: string;
+          logo_path: string | null;
+          marca_agua_path: string | null;
+          pie_texto: string | null;
+          sello_path: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          encabezado_texto?: string | null;
+          local_id: string;
+          logo_path?: string | null;
+          marca_agua_path?: string | null;
+          pie_texto?: string | null;
+          sello_path?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          encabezado_texto?: string | null;
+          local_id?: string;
+          logo_path?: string | null;
+          marca_agua_path?: string | null;
+          pie_texto?: string | null;
+          sello_path?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "configuracion_documentos_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: true;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "configuracion_documentos_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       consecutivos: {
         Row: {
           anio: number;
@@ -6589,6 +6638,16 @@ export type Database = {
       };
       fn_finalizar_contrato: {
         Args: { p_contrato_id: string; p_documento_id: string; p_hash: string };
+        Returns: undefined;
+      };
+      fn_guardar_branding_local: {
+        Args: {
+          p_encabezado_texto?: string;
+          p_logo_path: string;
+          p_marca_agua_path: string;
+          p_pie_texto?: string;
+          p_sello_path: string;
+        };
         Returns: undefined;
       };
       fn_liquidar_empeno: {

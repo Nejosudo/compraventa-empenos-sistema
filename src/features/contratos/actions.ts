@@ -1,12 +1,15 @@
 "use server";
 
 import { createHash, randomUUID } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth/guards";
 import type { ActionState } from "@/lib/action-state";
 import { renderContratoPdf } from "@/lib/contratos/pdf/render";
+import type { BrandingPdf } from "@/lib/contratos/pdf/documento";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation";
@@ -60,11 +63,42 @@ type ContratoPreparado = {
   estado: string;
 };
 
+function leerAssetPublico(path: string | null | undefined): Buffer | undefined {
+  if (!path) return undefined;
+  const fullPath = join(process.cwd(), "public", path);
+  if (!existsSync(fullPath)) return undefined;
+  return readFileSync(fullPath);
+}
+
+async function cargarBranding(
+  supabase: SupabaseServerClient,
+  localId: string,
+): Promise<BrandingPdf | undefined> {
+  const { data } = await supabase
+    .from("configuracion_documentos")
+    .select(
+      "logo_path, marca_agua_path, sello_path, encabezado_texto, pie_texto",
+    )
+    .eq("local_id", localId)
+    .maybeSingle();
+
+  if (!data) return undefined;
+
+  return {
+    logo: leerAssetPublico(data.logo_path),
+    watermark: leerAssetPublico(data.marca_agua_path),
+    stamp: leerAssetPublico(data.sello_path),
+    encabezado: data.encabezado_texto ?? undefined,
+    pie: data.pie_texto ?? undefined,
+  };
+}
+
 async function generarPdfYFinalizar(
   supabase: SupabaseServerClient,
   localId: string,
   contrato: ContratoPreparado,
 ) {
+  const branding = await cargarBranding(supabase, localId);
   const pdf = await renderContratoPdf({
     numero: contrato.numero,
     tipo: contrato.tipo,
@@ -72,6 +106,7 @@ async function generarPdfYFinalizar(
     snapshot: contrato.snapshot,
     snapshotHash: contrato.snapshot_hash,
     copia: false,
+    branding,
   });
 
   const hash = createHash("sha256").update(pdf).digest("hex");

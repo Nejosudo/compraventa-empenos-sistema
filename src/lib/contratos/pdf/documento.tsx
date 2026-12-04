@@ -1,5 +1,7 @@
+/* eslint-disable jsx-a11y/alt-text */
 import {
   Document,
+  Image,
   Page,
   StyleSheet,
   Text,
@@ -31,6 +33,31 @@ const styles = StyleSheet.create({
     borderBottomColor: "#999999",
     paddingBottom: 8,
     marginBottom: 12,
+  },
+  headerLeft: {
+    flexDirection: "row",
+    gap: 10,
+    alignItems: "flex-start",
+    flex: 1,
+  },
+  logo: {
+    width: 88,
+    height: 59,
+    objectFit: "contain",
+  },
+  watermark: {
+    position: "absolute",
+    top: 170,
+    left: 70,
+    width: 460,
+    height: 307,
+    opacity: 0.09,
+  },
+  stamp: {
+    width: 74,
+    height: 74,
+    marginTop: 8,
+    alignSelf: "flex-end",
   },
   local: {
     fontFamily: "Times-Bold",
@@ -136,6 +163,14 @@ function celda(value: unknown): string {
   return String(value);
 }
 
+export type BrandingPdf = {
+  logo?: Buffer;
+  watermark?: Buffer;
+  stamp?: Buffer;
+  encabezado?: string;
+  pie?: string;
+};
+
 export type ContratoPdfProps = {
   numero: string;
   tipo: string;
@@ -143,6 +178,7 @@ export type ContratoPdfProps = {
   snapshot: SnapshotContrato;
   snapshotHash: string;
   copia?: boolean;
+  branding?: BrandingPdf;
 };
 
 export function ContratoPdf({
@@ -152,6 +188,7 @@ export function ContratoPdf({
   snapshot,
   snapshotHash,
   copia = false,
+  branding,
 }: ContratoPdfProps) {
   const local = (snapshot.local ?? {}) as Record<string, unknown>;
   const contrato = (snapshot.contrato ?? {}) as Record<string, unknown>;
@@ -197,14 +234,26 @@ export function ContratoPdf({
       creator="Compraventa Sistema"
     >
       <Page size="LETTER" style={styles.page} wrap>
+        {branding?.watermark ? (
+          <Image src={branding.watermark} style={styles.watermark} fixed />
+        ) : null}
+
         <View style={styles.header} fixed>
-          <View>
-            <Text style={styles.local}>{celda(local.nombre)}</Text>
-            <Text style={styles.muted}>
-              {local.nit ? `NIT ${local.nit}` : ""}
-              {local.direccion ? ` · ${local.direccion}` : ""}
-              {local.telefono ? ` · ${local.telefono}` : ""}
-            </Text>
+          <View style={styles.headerLeft}>
+            {branding?.logo ? (
+              <Image src={branding.logo} style={styles.logo} />
+            ) : null}
+            <View>
+              <Text style={styles.local}>{celda(local.nombre)}</Text>
+              <Text style={styles.muted}>
+                {local.nit ? `NIT ${local.nit}` : ""}
+                {local.direccion ? ` · ${local.direccion}` : ""}
+                {local.telefono ? ` · ${local.telefono}` : ""}
+              </Text>
+              {branding?.encabezado ? (
+                <Text style={styles.muted}>{branding.encabezado}</Text>
+              ) : null}
+            </View>
           </View>
           <View>
             <Text style={styles.muted}>Contrato</Text>
@@ -384,6 +433,10 @@ export function ContratoPdf({
             </View>
           ) : null}
         </View>
+
+        {branding?.stamp ? (
+          <Image src={branding.stamp} style={styles.stamp} />
+        ) : null}
 
         <Text style={styles.muted}>
           Documento generado por el sistema. La validez legal definitiva requiere
