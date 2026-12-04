@@ -167,6 +167,24 @@ export function ContratoPdf({
   const esFinanciamiento = tipo === "FIN";
   const esAhorro = tipo === "AHO";
   const esActa = tipo === "ACTA_ENTREGA" || tipo === "ACTA_DEVOLUCION";
+  const firmaIzquierda = esActa
+    ? "Receptor"
+    : tipo.startsWith("VENTA") || esFinanciamiento
+      ? "Comprador"
+      : tipo.startsWith("COMPRA")
+        ? "Vendedor"
+        : tipo === "EMP"
+          ? "Deudor"
+          : tipo === "AHO"
+            ? "Ahorrador"
+            : "Cliente";
+  const firmaDerecha = tipo.startsWith("VENTA")
+    ? "Vendedor / Responsable del local"
+    : tipo.startsWith("COMPRA")
+      ? "Comprador / Responsable del local"
+      : tipo === "EMP"
+        ? "Acreedor / Responsable del local"
+        : "Responsable del local";
   const fecha = contrato.fecha ? String(contrato.fecha) : "";
   const mostrarVehiculo =
     typeof vehiculo.placa === "string" && vehiculo.placa.length > 0;
@@ -344,12 +362,27 @@ export function ContratoPdf({
         ) : null}
 
         <View style={styles.signatures} wrap={false}>
-          <View style={styles.signature}>
-            <Text>{esActa ? "Receptor" : "Cliente"}</Text>
+          <View
+            style={[
+              styles.signature,
+              { width: esFinanciamiento ? "30%" : "45%" },
+            ]}
+          >
+            <Text>{firmaIzquierda}</Text>
           </View>
-          <View style={styles.signature}>
-            <Text>Responsable del local</Text>
+          <View
+            style={[
+              styles.signature,
+              { width: esFinanciamiento ? "30%" : "45%" },
+            ]}
+          >
+            <Text>{firmaDerecha}</Text>
           </View>
+          {esFinanciamiento ? (
+            <View style={[styles.signature, { width: "30%" }]}>
+              <Text>Codeudor solidario</Text>
+            </View>
+          ) : null}
         </View>
 
         <Text style={styles.muted}>
