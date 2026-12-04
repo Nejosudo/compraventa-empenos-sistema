@@ -707,7 +707,13 @@ export function PasarRecuperacionForm({ empenoId }: { empenoId: string }) {
   );
 }
 
-export function PagoRecuperacionForm({ empenoId }: { empenoId: string }) {
+export function PagoRecuperacionForm({
+  empenoId,
+  totalRecuperacion,
+}: {
+  empenoId: string;
+  totalRecuperacion: number;
+}) {
   const [state, formAction, pending] = useActionState(
     pagarRecuperacionAction,
     initialActionState,
@@ -724,6 +730,10 @@ export function PagoRecuperacionForm({ empenoId }: { empenoId: string }) {
       {state.status === "success" ? (
         <p className="text-success text-xs">{state.message}</p>
       ) : null}
+      <p className="text-sm">
+        Total de recuperación:{" "}
+        <strong className="money">{formatCOP(totalRecuperacion)}</strong>
+      </p>
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor="pago_rec_metodo">Método</Label>

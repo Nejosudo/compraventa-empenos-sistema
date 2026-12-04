@@ -70,6 +70,7 @@ export default async function EmpenoPage({
   const esAdmin = ctx.app.rol === "administrador";
   const liq = (liquidacion ?? {}) as Record<string, unknown>;
   const total = Number(liq.total ?? 0);
+  const totalRecuperacion = Number(liq.total_recuperacion ?? total);
   const capital = Number(liq.capital ?? empeno.saldo_capital_cache);
   const interes = Number(liq.interes_total ?? 0);
   const mora = Number(liq.mora_total ?? 0);
@@ -182,9 +183,17 @@ export default async function EmpenoPage({
               <span>Total a pagar</span>
               <span className="money">{formatCOP(total)}</span>
             </div>
+            {enRecuperacion ? (
+              <div className="border-border flex justify-between border-t pt-2 font-semibold">
+                <span>Total de recuperación</span>
+                <span className="money">
+                  {formatCOP(totalRecuperacion)}
+                </span>
+              </div>
+            ) : null}
             {empeno.monto_recuperacion_extra > 0 ? (
               <p className="text-warning text-xs">
-                Recuperación incluye monto extra de{" "}
+                Incluye monto extra de{" "}
                 {formatCOP(empeno.monto_recuperacion_extra)}.
               </p>
             ) : null}
@@ -246,7 +255,10 @@ export default async function EmpenoPage({
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <PagoRecuperacionForm empenoId={empeno.id} />
+              <PagoRecuperacionForm
+                empenoId={empeno.id}
+                totalRecuperacion={totalRecuperacion}
+              />
             </CardContent>
           </Card>
           {esAdmin && ventanaCerrada ? (
