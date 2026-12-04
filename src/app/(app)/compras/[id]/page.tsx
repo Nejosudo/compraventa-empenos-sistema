@@ -13,6 +13,7 @@ import {
   AnularCompraForm,
   InversionForm,
 } from "@/features/compras/components/compra-actions";
+import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
 import { VerificarPagoCompraForm } from "@/features/compras/components/verificar-pago-form";
 import { getCompraDetalle } from "@/features/compras/queries";
 import { DocumentDownloadButton } from "@/features/storage/components/document-download-button";
@@ -163,6 +164,13 @@ export default async function CompraPage({
           </CardContent>
         </Card>
       </div>
+
+      <ContratoOficialCard
+        tipo={compra.con_traspaso ? "COMPRA_CON" : "COMPRA_SIN"}
+        entidadTipo="compra"
+        entidadId={compra.id}
+        descripcion="Genera el contrato de compra con o sin traspaso según la operación."
+      />
 
       <Card className="ring-border">
         <CardHeader>

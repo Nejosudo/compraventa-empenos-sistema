@@ -19,6 +19,7 @@ import {
   RenovarEmpenoForm,
   RescatarEmpenoForm,
 } from "@/features/empenos/components/empeno-forms";
+import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
 import { getEmpenoDetalle } from "@/features/empenos/queries";
 import { requireProfile } from "@/lib/auth/guards";
 import { formatBusinessDate, formatDateTime, todayBusinessDate } from "@/lib/dates";
@@ -392,6 +393,24 @@ export default async function EmpenoPage({
           ))}
         </CardContent>
       </Card>
+
+      {empeno.estado !== "anulado" ? (
+        <ContratoOficialCard
+          tipo="EMP"
+          entidadTipo="empeno"
+          entidadId={empeno.id}
+          descripcion="Genera el contrato oficial en PDF con los datos y condiciones del empeño."
+        />
+      ) : null}
+
+      {entrega ? (
+        <ContratoOficialCard
+          tipo="ACTA_DEVOLUCION"
+          entidadTipo="empeno"
+          entidadId={empeno.id}
+          descripcion="Genera el acta oficial de devolución del artículo al cliente."
+        />
+      ) : null}
 
       {esAdmin && !cerrado ? (
         <Card className="ring-border">

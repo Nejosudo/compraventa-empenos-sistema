@@ -4,9 +4,11 @@ import {
   Boxes,
   CalendarClock,
   ClipboardList,
+  FileText,
   HandCoins,
   Landmark,
   LayoutDashboard,
+  PenLine,
   PiggyBank,
   ReceiptText,
   Settings2,
@@ -96,6 +98,12 @@ export const navigation: NavGroup[] = [
         roles: ["administrador", "colaborador"],
       },
       {
+        href: "/contratos",
+        label: "Contratos",
+        icon: FileText,
+        roles: ["administrador", "colaborador"],
+      },
+      {
         href: "/caja",
         label: "Caja",
         icon: Wallet,
@@ -147,6 +155,12 @@ export const navigation: NavGroup[] = [
         label: "Configuración",
         icon: Settings2,
         roles: ["administrador"],
+      },
+      {
+        href: "/configuracion/plantillas",
+        label: "Plantillas",
+        icon: PenLine,
+        roles: ["superadmin", "administrador"],
       },
       {
         href: "/auditoria",

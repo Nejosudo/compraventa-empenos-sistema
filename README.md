@@ -10,7 +10,7 @@ Supabase.
 
 ## Estado
 
-**Fase actual:** F4 · Financiamiento y ahorro.
+**Fase actual:** F5 · Contratos y documentos.
 
 Ya está listo:
 
@@ -28,7 +28,7 @@ Ya está listo:
   locales, perfiles, roles, RLS, auditoría particionada, consecutivos,
   idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
   `.supabase_sql/`.
-- Tests pgTAP de 34 archivos (565 aserciones) en verde.
+- Tests pgTAP de 37 archivos (619 aserciones) en verde.
 - **UI de administración (spec 002):** locales, usuarios con clave temporal,
   configuración, perfil, MFA TOTP obligatorio y auditoría.
 - **Storage privado (spec 003):** buckets privados, documentos con hash,
@@ -55,14 +55,17 @@ Ya está listo:
 - **Ahorro programado (spec 010):** planes con meta y calendario, aportes con
   caja y recibo, interés opcional, retiros con penalidad, cancelación/anulación,
   capacidad de compra y conversión a contado o financiamiento sin doble caja.
+- **Contratos y documentos (spec 011):** plantillas versionadas con revisión
+  legal, snapshot por operación, PDF oficial con React-PDF, hash, storage
+  privado, descarga firmada, impresión auditada, evidencia y anulación.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 103 tests unitarios y 6 E2E de humo con Playwright.
+- 109 tests unitarios y 6 E2E de humo con Playwright.
 
-**F1, F2, F3 y F4 completos**, pendiente UAT formal de empeños, financiamiento y
-ahorro. Después: devoluciones de ventas entregadas, contacto de cartera, alta
-rápida de cliente y cierre de F5. Cuando el proyecto supere ~70 %, se hará una
-revisión de pulido visual/frontend usando `find-skills` para encontrar skills de
-diseño verificadas.
+**F1, F2, F3, F4 y F5 contratos completos**, pendiente UAT formal de empeños,
+financiamiento, ahorro y contratos. Después: spec 012 de facturas/recibos,
+devoluciones de ventas entregadas, contacto de cartera y alta rápida de cliente.
+Cuando el proyecto supere ~70 %, se hará una revisión de pulido visual/frontend
+usando `find-skills` para encontrar skills de diseño verificadas.
 
 ## Requisitos
 

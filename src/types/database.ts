@@ -1855,6 +1855,229 @@ export type Database = {
           },
         ];
       };
+      contrato_impresiones: {
+        Row: {
+          contrato_id: string;
+          copia: boolean;
+          created_at: string;
+          fecha: string;
+          id: string;
+          ip: string | null;
+          local_id: string;
+          user_agent: string | null;
+          usuario_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          contrato_id: string;
+          copia?: boolean;
+          created_at?: string;
+          fecha?: string;
+          id?: string;
+          ip?: string | null;
+          local_id: string;
+          user_agent?: string | null;
+          usuario_id?: string | null;
+        };
+        Update: {
+          contrato_id?: string;
+          copia?: boolean;
+          created_at?: string;
+          fecha?: string;
+          id?: string;
+          ip?: string | null;
+          local_id?: string;
+          user_agent?: string | null;
+          usuario_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contrato_impresiones_contrato_id_fkey";
+            columns: ["contrato_id"];
+            isOneToOne: false;
+            referencedRelation: "contratos_generados";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contrato_impresiones_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contrato_impresiones_usuario_id_fkey";
+            columns: ["usuario_id"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contratos_generados: {
+        Row: {
+          aceptacion: NonNullable<Json>;
+          anulado: boolean;
+          anulado_en: string | null;
+          anulado_por: string | null;
+          cliente_id: string;
+          contenido: string;
+          created_at: string;
+          created_by: string | null;
+          documento_id: string | null;
+          entidad_id: string;
+          entidad_tipo: string;
+          estado: string;
+          evidencia_documento_id: string | null;
+          generado_en: string | null;
+          generado_por: string | null;
+          hash: string | null;
+          id: string;
+          idempotency_key: string | null;
+          impresiones: number;
+          local_id: string;
+          motivo_anulacion: string | null;
+          numero: string;
+          plantilla_id: string;
+          plantilla_nombre: string;
+          plantilla_version: number;
+          snapshot: NonNullable<Json>;
+          snapshot_hash: string;
+          tipo: string;
+          updated_at: string;
+          valor: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          aceptacion?: NonNullable<Json>;
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          cliente_id: string;
+          contenido: string;
+          created_at?: string;
+          created_by?: string | null;
+          documento_id?: string | null;
+          entidad_id: string;
+          entidad_tipo: string;
+          estado?: string;
+          evidencia_documento_id?: string | null;
+          generado_en?: string | null;
+          generado_por?: string | null;
+          hash?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          impresiones?: number;
+          local_id: string;
+          motivo_anulacion?: string | null;
+          numero: string;
+          plantilla_id: string;
+          plantilla_nombre: string;
+          plantilla_version: number;
+          snapshot: NonNullable<Json>;
+          snapshot_hash: string;
+          tipo: string;
+          updated_at?: string;
+          valor?: number;
+        };
+        Update: {
+          aceptacion?: NonNullable<Json>;
+          anulado?: boolean;
+          anulado_en?: string | null;
+          anulado_por?: string | null;
+          cliente_id?: string;
+          contenido?: string;
+          created_at?: string;
+          created_by?: string | null;
+          documento_id?: string | null;
+          entidad_id?: string;
+          entidad_tipo?: string;
+          estado?: string;
+          evidencia_documento_id?: string | null;
+          generado_en?: string | null;
+          generado_por?: string | null;
+          hash?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          impresiones?: number;
+          local_id?: string;
+          motivo_anulacion?: string | null;
+          numero?: string;
+          plantilla_id?: string;
+          plantilla_nombre?: string;
+          plantilla_version?: number;
+          snapshot?: NonNullable<Json>;
+          snapshot_hash?: string;
+          tipo?: string;
+          updated_at?: string;
+          valor?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contratos_generados_anulado_por_fkey";
+            columns: ["anulado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contratos_generados_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "clientes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contratos_generados_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_clientes_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contratos_generados_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contratos_generados_documento_id_fkey";
+            columns: ["documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contratos_generados_evidencia_documento_id_fkey";
+            columns: ["evidencia_documento_id"];
+            isOneToOne: false;
+            referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contratos_generados_generado_por_fkey";
+            columns: ["generado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contratos_generados_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contratos_generados_plantilla_id_fkey";
+            columns: ["plantilla_id"];
+            isOneToOne: false;
+            referencedRelation: "plantillas_contrato";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       documentos: {
         Row: {
           created_at: string;
@@ -4305,6 +4528,93 @@ export type Database = {
           },
         ];
       };
+      plantillas_contrato: {
+        Row: {
+          contenido: string;
+          created_at: string;
+          created_by: string | null;
+          estado: string;
+          id: string;
+          local_id: string | null;
+          nombre: string;
+          reemplaza_id: string | null;
+          revisada_en: string | null;
+          revisada_legal: boolean;
+          revisada_por: string | null;
+          revisor_nombre: string | null;
+          tipo: string;
+          updated_at: string;
+          variables: NonNullable<Json>;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          contenido: string;
+          created_at?: string;
+          created_by?: string | null;
+          estado?: string;
+          id?: string;
+          local_id?: string | null;
+          nombre: string;
+          reemplaza_id?: string | null;
+          revisada_en?: string | null;
+          revisada_legal?: boolean;
+          revisada_por?: string | null;
+          revisor_nombre?: string | null;
+          tipo: string;
+          updated_at?: string;
+          variables?: NonNullable<Json>;
+          version?: number;
+        };
+        Update: {
+          contenido?: string;
+          created_at?: string;
+          created_by?: string | null;
+          estado?: string;
+          id?: string;
+          local_id?: string | null;
+          nombre?: string;
+          reemplaza_id?: string | null;
+          revisada_en?: string | null;
+          revisada_legal?: boolean;
+          revisada_por?: string | null;
+          revisor_nombre?: string | null;
+          tipo?: string;
+          updated_at?: string;
+          variables?: NonNullable<Json>;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plantillas_contrato_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "plantillas_contrato_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "plantillas_contrato_reemplaza_id_fkey";
+            columns: ["reemplaza_id"];
+            isOneToOne: false;
+            referencedRelation: "plantillas_contrato";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "plantillas_contrato_revisada_por_fkey";
+            columns: ["revisada_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       precio_historial: {
         Row: {
           articulo_id: string;
@@ -5798,6 +6108,16 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_actualizar_plantilla_contrato: {
+        Args: {
+          p_contenido: string;
+          p_nombre: string;
+          p_plantilla_id: string;
+          p_revisada_legal?: boolean;
+          p_revisor_nombre?: string;
+        };
+        Returns: string;
+      };
       fn_actualizar_precio: {
         Args: { p_articulo_id: string; p_motivo?: string; p_precio: number };
         Returns: undefined;
@@ -5896,6 +6216,10 @@ export type Database = {
         Args: { p_compra_id: string; p_motivo: string };
         Returns: undefined;
       };
+      fn_anular_contrato: {
+        Args: { p_contrato_id: string; p_motivo: string };
+        Returns: undefined;
+      };
       fn_anular_empeno: {
         Args: { p_empeno_id: string; p_motivo: string };
         Returns: undefined;
@@ -5932,6 +6256,10 @@ export type Database = {
           p_plan_id: string;
         };
         Returns: Json;
+      };
+      fn_archivar_plantilla_contrato: {
+        Args: { p_motivo?: string; p_plantilla_id: string };
+        Returns: undefined;
       };
       fn_auditoria_asegurar_particion: {
         Args: { p_mes: string };
@@ -6032,6 +6360,10 @@ export type Database = {
       fn_consolidar_financiamiento: {
         Args: { p_fin_id: string };
         Returns: undefined;
+      };
+      fn_construir_snapshot_contrato: {
+        Args: { p_entidad_id: string; p_entidad_tipo: string; p_tipo: string };
+        Returns: Json;
       };
       fn_contar_item: {
         Args: {
@@ -6198,6 +6530,16 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_crear_plantilla_contrato: {
+        Args: {
+          p_contenido: string;
+          p_nombre: string;
+          p_revisada_legal?: boolean;
+          p_revisor_nombre?: string;
+          p_tipo: string;
+        };
+        Returns: string;
+      };
       fn_crear_reserva: {
         Args: {
           p_articulo_id: string;
@@ -6239,6 +6581,14 @@ export type Database = {
       };
       fn_extender_reserva: {
         Args: { p_motivo: string; p_nueva_fecha: string; p_reserva_id: string };
+        Returns: undefined;
+      };
+      fn_extraer_variables_contrato: {
+        Args: { p_contenido: string };
+        Returns: string[];
+      };
+      fn_finalizar_contrato: {
+        Args: { p_contrato_id: string; p_documento_id: string; p_hash: string };
         Returns: undefined;
       };
       fn_liquidar_empeno: {
@@ -6295,6 +6645,21 @@ export type Database = {
           p_monto_extra: number;
           p_motivo: string;
         };
+        Returns: undefined;
+      };
+      fn_preparar_contrato: {
+        Args: {
+          p_aceptacion?: boolean;
+          p_entidad_id: string;
+          p_entidad_tipo: string;
+          p_evidencia_documento_id?: string;
+          p_idempotency_key?: string;
+          p_tipo: string;
+        };
+        Returns: Json;
+      };
+      fn_publicar_plantilla_contrato: {
+        Args: { p_plantilla_id: string; p_revisor_nombre: string };
         Returns: undefined;
       };
       fn_recalcular_costo_articulo: {
@@ -6380,6 +6745,10 @@ export type Database = {
         Args: { p_documento_id: string };
         Returns: undefined;
       };
+      fn_registrar_descarga_contrato: {
+        Args: { p_documento_id: string };
+        Returns: undefined;
+      };
       fn_registrar_documento: {
         Args: {
           p_entidad_id: string;
@@ -6387,6 +6756,18 @@ export type Database = {
           p_es_sensible?: boolean;
           p_hash_sha256: string;
           p_local_id: string;
+          p_mime: string;
+          p_nombre: string;
+          p_storage_path: string;
+          p_tamano: number;
+        };
+        Returns: string;
+      };
+      fn_registrar_documento_contrato: {
+        Args: {
+          p_contrato_id: string;
+          p_entidad_tipo: string;
+          p_hash_sha256: string;
           p_mime: string;
           p_nombre: string;
           p_storage_path: string;
@@ -6451,6 +6832,15 @@ export type Database = {
           p_tipo_gasto_id: string;
         };
         Returns: string;
+      };
+      fn_registrar_impresion_contrato: {
+        Args: {
+          p_contrato_id: string;
+          p_copia?: boolean;
+          p_ip?: string;
+          p_user_agent?: string;
+        };
+        Returns: undefined;
       };
       fn_registrar_movimiento_caja: {
         Args: {
@@ -6597,6 +6987,14 @@ export type Database = {
         };
         Returns: undefined;
       };
+      fn_validar_datos_contrato: {
+        Args: { p_snapshot: Json; p_tipo: string };
+        Returns: string[];
+      };
+      fn_validar_plantilla_contrato: {
+        Args: { p_contenido: string; p_tipo: string };
+        Returns: Json;
+      };
       fn_validar_rentabilidad: {
         Args: {
           p_articulo_id: string;
@@ -6604,6 +7002,10 @@ export type Database = {
           p_precio_venta: number;
         };
         Returns: Json;
+      };
+      fn_variables_permitidas_contrato: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
       };
       fn_vencer_reservas: { Args: Record<PropertyKey, never>; Returns: number };
       fn_verificar_pago_compra: {
@@ -6641,6 +7043,7 @@ export type Database = {
         Args: { p_desde?: string; p_hasta?: string };
         Returns: Json;
       };
+      rpc_contrato_detalle: { Args: { p_contrato_id: string }; Returns: Json };
       rpc_dashboard_local: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_reporte_periodo: {
         Args: { p_desde: string; p_hasta: string };

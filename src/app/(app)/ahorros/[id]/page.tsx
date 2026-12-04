@@ -18,6 +18,7 @@ import {
   RetiroAhorroForm,
   type CapacidadAhorro,
 } from "@/features/ahorros/components/ahorro-forms";
+import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
 import { getAhorroDetalle } from "@/features/ahorros/queries";
 import { requireProfile } from "@/lib/auth/guards";
 import {
@@ -378,6 +379,15 @@ export default async function AhorroPage({
             ))}
           </CardContent>
         </Card>
+      ) : null}
+
+      {!plan.anulado ? (
+        <ContratoOficialCard
+          tipo="AHO"
+          entidadTipo="ahorro"
+          entidadId={plan.id}
+          descripcion="Genera el contrato oficial con meta, cuota y calendario de aportes."
+        />
       ) : null}
 
       {puedeAnular ? (

@@ -13,6 +13,7 @@ import {
   AnularVentaForm,
   EntregaForm,
 } from "@/features/ventas/components/venta-actions";
+import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
 import { VerificarPagoVentaForm } from "@/features/ventas/components/verificar-pago-form";
 import { getVentaDetalle } from "@/features/ventas/queries";
 import { DocumentDownloadButton } from "@/features/storage/components/document-download-button";
@@ -306,6 +307,22 @@ export default async function VentaPage({
           </CardContent>
         </Card>
       ) : null}
+
+      {entrega ? (
+        <ContratoOficialCard
+          tipo="ACTA_ENTREGA"
+          entidadTipo="entrega"
+          entidadId={entrega.id}
+          descripcion="Genera el acta oficial de entrega con evidencia y firmas."
+        />
+      ) : null}
+
+      <ContratoOficialCard
+        tipo={venta.con_traspaso ? "VENTA_CON" : "VENTA_SIN"}
+        entidadTipo="venta"
+        entidadId={venta.id}
+        descripcion="Genera el contrato de venta con o sin traspaso según la operación."
+      />
 
       {esAdmin && pendienteEntrega ? (
         <Card className="ring-border">

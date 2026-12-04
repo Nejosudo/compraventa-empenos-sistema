@@ -15,6 +15,7 @@ import {
   LiquidacionFinanciamientoForm,
   PagoFinanciamientoForm,
 } from "@/features/financiamientos/components/financiamiento-forms";
+import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
 import { getFinanciamientoDetalle } from "@/features/financiamientos/queries";
 import { requireProfile } from "@/lib/auth/guards";
 import {
@@ -426,6 +427,15 @@ export default async function FinanciamientoPage({
           ))}
         </CardContent>
       </Card>
+
+      {financiamiento.estado !== "anulado" ? (
+        <ContratoOficialCard
+          tipo="FIN"
+          entidadTipo="financiamiento"
+          entidadId={financiamiento.id}
+          descripcion="Genera el contrato oficial con tabla de amortización y snapshot de condiciones."
+        />
+      ) : null}
 
       {esAdmin && financiamiento.estado !== "anulado" ? (
         <Card className="ring-border">
