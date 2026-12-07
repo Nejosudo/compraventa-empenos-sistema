@@ -30,6 +30,19 @@ export async function getPlantillaContrato(id: string) {
   return { plantilla: data, error: error?.message ?? null };
 }
 
+export async function hayPlantillaPublicada(tipo: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("plantillas_contrato")
+    .select("id")
+    .eq("tipo", tipo)
+    .eq("estado", "publicada")
+    .limit(1)
+    .maybeSingle();
+
+  return Boolean(data);
+}
+
 export async function getContratos(filters: { page: number; q?: string }) {
   const ctx = await requireProfile();
   const supabase = await createClient();
