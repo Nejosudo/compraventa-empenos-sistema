@@ -52,3 +52,13 @@ next-env.d.ts
 # supabase local
 /supabase/.temp
 /supabase/.branches
+
+# test folders and test configs (kept locally, not published)
+/tests/
+/playwright.config.ts
+/vitest.config.mts
+/vitest.setup.ts
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
