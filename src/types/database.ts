@@ -2935,6 +2935,65 @@ export type Database = {
         };
         Relationships: [];
       };
+      factura_impresiones: {
+        Row: {
+          copia: boolean;
+          created_at: string;
+          factura_id: string;
+          fecha: string;
+          id: string;
+          ip: string | null;
+          local_id: string;
+          user_agent: string | null;
+          usuario_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          copia?: boolean;
+          created_at?: string;
+          factura_id: string;
+          fecha?: string;
+          id?: string;
+          ip?: string | null;
+          local_id: string;
+          user_agent?: string | null;
+          usuario_id?: string | null;
+        };
+        Update: {
+          copia?: boolean;
+          created_at?: string;
+          factura_id?: string;
+          fecha?: string;
+          id?: string;
+          ip?: string | null;
+          local_id?: string;
+          user_agent?: string | null;
+          usuario_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "factura_impresiones_factura_id_fkey";
+            columns: ["factura_id"];
+            isOneToOne: false;
+            referencedRelation: "facturas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "factura_impresiones_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "factura_impresiones_usuario_id_fkey";
+            columns: ["usuario_id"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       factura_items: {
         Row: {
           cantidad: number;
@@ -3004,11 +3063,22 @@ export type Database = {
           estado: Database["public"]["Enums"]["estado_factura"];
           estado_dian: string | null;
           fecha_efectiva: string;
+          formato_version: number;
+          generado_en: string | null;
+          generado_por: string | null;
           id: string;
+          impresiones: number;
           impuestos: number;
           local_id: string;
           motivo_anulacion: string | null;
           numero: string;
+          operacion_numero: string | null;
+          origen_id: string | null;
+          origen_tipo: string | null;
+          pdf_hash: string | null;
+          regularizada: boolean;
+          snapshot: Json | null;
+          snapshot_hash: string | null;
           subtotal: number;
           tipo: Database["public"]["Enums"]["tipo_factura"];
           total: number;
@@ -3028,11 +3098,22 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_factura"];
           estado_dian?: string | null;
           fecha_efectiva?: string;
+          formato_version?: number;
+          generado_en?: string | null;
+          generado_por?: string | null;
           id?: string;
+          impresiones?: number;
           impuestos?: number;
           local_id: string;
           motivo_anulacion?: string | null;
           numero: string;
+          operacion_numero?: string | null;
+          origen_id?: string | null;
+          origen_tipo?: string | null;
+          pdf_hash?: string | null;
+          regularizada?: boolean;
+          snapshot?: Json | null;
+          snapshot_hash?: string | null;
           subtotal?: number;
           tipo?: Database["public"]["Enums"]["tipo_factura"];
           total?: number;
@@ -3051,11 +3132,22 @@ export type Database = {
           estado?: Database["public"]["Enums"]["estado_factura"];
           estado_dian?: string | null;
           fecha_efectiva?: string;
+          formato_version?: number;
+          generado_en?: string | null;
+          generado_por?: string | null;
           id?: string;
+          impresiones?: number;
           impuestos?: number;
           local_id?: string;
           motivo_anulacion?: string | null;
           numero?: string;
+          operacion_numero?: string | null;
+          origen_id?: string | null;
+          origen_tipo?: string | null;
+          pdf_hash?: string | null;
+          regularizada?: boolean;
+          snapshot?: Json | null;
+          snapshot_hash?: string | null;
           subtotal?: number;
           tipo?: Database["public"]["Enums"]["tipo_factura"];
           total?: number;
@@ -3095,6 +3187,13 @@ export type Database = {
             columns: ["documento_id"];
             isOneToOne: false;
             referencedRelation: "documentos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "facturas_generado_por_fkey";
+            columns: ["generado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
             referencedColumns: ["id"];
           },
           {
@@ -6717,6 +6816,11 @@ export type Database = {
         };
         Returns: Json;
       };
+      fn_preparar_factura: { Args: { p_factura_id: string }; Returns: Json };
+      fn_preparar_recibo: {
+        Args: { p_origen_id: string; p_origen_tipo: string };
+        Returns: Json;
+      };
       fn_publicar_plantilla_contrato: {
         Args: { p_plantilla_id: string; p_revisor_nombre: string };
         Returns: undefined;
@@ -6808,6 +6912,10 @@ export type Database = {
         Args: { p_documento_id: string };
         Returns: undefined;
       };
+      fn_registrar_descarga_factura: {
+        Args: { p_documento_id: string };
+        Returns: undefined;
+      };
       fn_registrar_documento: {
         Args: {
           p_entidad_id: string;
@@ -6826,6 +6934,17 @@ export type Database = {
         Args: {
           p_contrato_id: string;
           p_entidad_tipo: string;
+          p_hash_sha256: string;
+          p_mime: string;
+          p_nombre: string;
+          p_storage_path: string;
+          p_tamano: number;
+        };
+        Returns: string;
+      };
+      fn_registrar_documento_factura: {
+        Args: {
+          p_factura_id: string;
           p_hash_sha256: string;
           p_mime: string;
           p_nombre: string;
@@ -6896,6 +7015,15 @@ export type Database = {
         Args: {
           p_contrato_id: string;
           p_copia?: boolean;
+          p_ip?: string;
+          p_user_agent?: string;
+        };
+        Returns: undefined;
+      };
+      fn_registrar_impresion_factura: {
+        Args: {
+          p_copia?: boolean;
+          p_factura_id: string;
           p_ip?: string;
           p_user_agent?: string;
         };
@@ -7035,6 +7163,8 @@ export type Database = {
         };
         Returns: Json;
       };
+      fn_snapshot_cliente: { Args: { p_cliente_id: string }; Returns: Json };
+      fn_snapshot_local: { Args: { p_local_id: string }; Returns: Json };
       fn_upsert_parametro: {
         Args: {
           p_clave: string;

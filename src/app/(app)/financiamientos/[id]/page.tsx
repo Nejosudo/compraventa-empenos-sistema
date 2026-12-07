@@ -16,6 +16,7 @@ import {
   PagoFinanciamientoForm,
 } from "@/features/financiamientos/components/financiamiento-forms";
 import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
+import { BotonRecibo } from "@/features/facturas/components/factura-forms";
 import { getFinanciamientoDetalle } from "@/features/financiamientos/queries";
 import { requireProfile } from "@/lib/auth/guards";
 import {
@@ -367,7 +368,8 @@ export default async function FinanciamientoPage({
                     <th className="pr-2 pb-2 font-medium">Interés</th>
                     <th className="pr-2 pb-2 font-medium">Capital</th>
                     <th className="pr-2 pb-2 font-medium">Penalidad</th>
-                    <th className="pb-2 font-medium">Concepto</th>
+                    <th className="pr-2 pb-2 font-medium">Concepto</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
@@ -399,12 +401,18 @@ export default async function FinanciamientoPage({
                       <td className="money py-2 pr-2">
                         {formatCOP(pago.penalidad_aplicada)}
                       </td>
-                      <td className="py-2 text-xs">
+                      <td className="py-2 pr-2 text-xs">
                         {pago.anulado
                           ? "Anulado"
                           : pago.concepto === "liquidacion"
                             ? "Liquidación"
                             : "Cuota"}
+                      </td>
+                      <td className="py-2 text-right">
+                        <BotonRecibo
+                          origenTipo="financiamiento_pago"
+                          origenId={pago.id}
+                        />
                       </td>
                     </tr>
                   ))}

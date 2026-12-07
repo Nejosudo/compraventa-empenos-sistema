@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth/guards";
 import type { ActionState } from "@/lib/action-state";
 import { createClient } from "@/lib/supabase/server";
+import { asegurarPdfFactura } from "@/features/facturas/server";
 import { fieldErrors } from "@/lib/validation";
 import {
   anularVentaSchema,
@@ -152,6 +153,20 @@ export async function createVentaAction(
       status: "error",
       message: error ? mensajeRpc(error) : "No se pudo registrar la venta.",
     };
+  }
+
+  const { data: factura } = await supabase
+    .from("facturas")
+    .select("id")
+    .eq("venta_id", ventaId)
+    .maybeSingle();
+
+  if (factura?.id) {
+    try {
+      await asegurarPdfFactura(supabase, factura.id);
+    } catch {
+      // La venta queda registrada; el PDF se reintenta desde la factura.
+    }
   }
 
   revalidatePath("/ventas");

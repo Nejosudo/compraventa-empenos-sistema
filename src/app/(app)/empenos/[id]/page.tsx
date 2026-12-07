@@ -20,6 +20,7 @@ import {
   RescatarEmpenoForm,
 } from "@/features/empenos/components/empeno-forms";
 import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
+import { BotonRecibo } from "@/features/facturas/components/factura-forms";
 import { getEmpenoDetalle } from "@/features/empenos/queries";
 import { requireProfile } from "@/lib/auth/guards";
 import { formatBusinessDate, formatDateTime, todayBusinessDate } from "@/lib/dates";
@@ -325,9 +326,15 @@ export default async function EmpenoPage({
                       <td className="money py-2 pr-2">{formatCOP(pago.aplicado_capital)}</td>
                       <td className="py-2 text-xs">{pago.anulado ? "Anulado" : "Vigente"}</td>
                       <td className="py-2 text-right">
-                        {esAdmin && !pago.anulado ? (
-                          <AnularPagoEmpenoForm pagoId={pago.id} />
-                        ) : null}
+                        <div className="flex items-center justify-end gap-1">
+                          <BotonRecibo
+                            origenTipo="empeno_pago"
+                            origenId={pago.id}
+                          />
+                          {esAdmin && !pago.anulado ? (
+                            <AnularPagoEmpenoForm pagoId={pago.id} />
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   ))}

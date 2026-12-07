@@ -19,6 +19,7 @@ import {
   type CapacidadAhorro,
 } from "@/features/ahorros/components/ahorro-forms";
 import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
+import { BotonRecibo } from "@/features/facturas/components/factura-forms";
 import { getAhorroDetalle } from "@/features/ahorros/queries";
 import { requireProfile } from "@/lib/auth/guards";
 import {
@@ -302,7 +303,8 @@ export default async function AhorroPage({
                     <th className="pr-2 pb-2 font-medium">Neto</th>
                     <th className="pr-2 pb-2 font-medium">Método</th>
                     <th className="pr-2 pb-2 font-medium">Recibo</th>
-                    <th className="pb-2 font-medium">Estado</th>
+                    <th className="pr-2 pb-2 font-medium">Estado</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
@@ -335,8 +337,17 @@ export default async function AhorroPage({
                       <td className="py-2 pr-2 font-mono text-xs">
                         {movimiento.recibo ?? "—"}
                       </td>
-                      <td className="py-2 text-xs">
+                      <td className="py-2 pr-2 text-xs">
                         {movimiento.anulado ? "Anulado" : "Vigente"}
+                      </td>
+                      <td className="py-2 text-right">
+                        {movimiento.tipo === "aporte" ||
+                        movimiento.tipo === "retiro" ? (
+                          <BotonRecibo
+                            origenTipo="ahorro_movimiento"
+                            origenId={movimiento.id}
+                          />
+                        ) : null}
                       </td>
                     </tr>
                   ))}

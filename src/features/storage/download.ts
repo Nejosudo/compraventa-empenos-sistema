@@ -43,7 +43,9 @@ export async function getDocumentRedirectUrl(
       ? ("operativo" as const)
       : documento.entidad_tipo === "contrato"
         ? ("contratos" as const)
-        : LOCAL_DOCUMENTS_BUCKET;
+        : documento.entidad_tipo === "factura"
+          ? ("facturas" as const)
+          : LOCAL_DOCUMENTS_BUCKET;
 
   const admin = createAdminClient();
   const { data, error: signError } = await admin.storage
@@ -60,6 +62,10 @@ export async function getDocumentRedirectUrl(
 
   if (documento.entidad_tipo === "contrato" || documento.entidad_tipo === "contrato_evidencia") {
     await supabase.rpc("fn_registrar_descarga_contrato", {
+      p_documento_id: documentoId,
+    });
+  } else if (documento.entidad_tipo === "factura") {
+    await supabase.rpc("fn_registrar_descarga_factura", {
       p_documento_id: documentoId,
     });
   } else {

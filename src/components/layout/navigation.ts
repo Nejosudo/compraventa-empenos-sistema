@@ -104,6 +104,12 @@ export const navigation: NavGroup[] = [
         roles: ["administrador", "colaborador"],
       },
       {
+        href: "/facturas",
+        label: "Facturas",
+        icon: ReceiptText,
+        roles: ["administrador", "colaborador"],
+      },
+      {
         href: "/caja",
         label: "Caja",
         icon: Wallet,
