@@ -23,7 +23,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 42,
     fontFamily: "Times-Roman",
     fontSize: 10,
-    lineHeight: 1.45,
     color: "#111111",
   },
   header: {
@@ -83,6 +82,7 @@ const styles = StyleSheet.create({
   },
   paragraph: {
     marginBottom: 6,
+    lineHeight: 1.45,
     textAlign: "justify",
   },
   section: {
@@ -275,7 +275,11 @@ export function ContratoPdf({
                 {bloque.texto}
               </Text>
             ) : (
-              <Text key={`b-${index}`} style={styles.paragraph}>
+              <Text
+                key={`b-${index}`}
+                style={styles.paragraph}
+                wrap={!bloque.texto.includes("\n")}
+              >
                 {bloque.texto}
               </Text>
             ),
@@ -410,38 +414,40 @@ export function ContratoPdf({
           </View>
         ) : null}
 
-        <View style={styles.signatures} wrap={false}>
-          <View
-            style={[
-              styles.signature,
-              { width: esFinanciamiento ? "30%" : "45%" },
-            ]}
-          >
-            <Text>{firmaIzquierda}</Text>
-          </View>
-          <View
-            style={[
-              styles.signature,
-              { width: esFinanciamiento ? "30%" : "45%" },
-            ]}
-          >
-            <Text>{firmaDerecha}</Text>
-          </View>
-          {esFinanciamiento ? (
-            <View style={[styles.signature, { width: "30%" }]}>
-              <Text>Codeudor solidario</Text>
+        <View wrap={false}>
+          <View style={styles.signatures}>
+            <View
+              style={[
+                styles.signature,
+                { width: esFinanciamiento ? "30%" : "45%" },
+              ]}
+            >
+              <Text>{firmaIzquierda}</Text>
             </View>
+            <View
+              style={[
+                styles.signature,
+                { width: esFinanciamiento ? "30%" : "45%" },
+              ]}
+            >
+              <Text>{firmaDerecha}</Text>
+            </View>
+            {esFinanciamiento ? (
+              <View style={[styles.signature, { width: "30%" }]}>
+                <Text>Codeudor solidario</Text>
+              </View>
+            ) : null}
+          </View>
+
+          {branding?.stamp ? (
+            <Image src={branding.stamp} style={styles.stamp} />
           ) : null}
+
+          <Text style={styles.muted}>
+            Documento generado por el sistema. La validez legal definitiva
+            requiere revisión de un abogado.
+          </Text>
         </View>
-
-        {branding?.stamp ? (
-          <Image src={branding.stamp} style={styles.stamp} />
-        ) : null}
-
-        <Text style={styles.muted}>
-          Documento generado por el sistema. La validez legal definitiva requiere
-          revisión de un abogado.
-        </Text>
 
         <View style={styles.footer} fixed>
           <Text>

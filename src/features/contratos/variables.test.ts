@@ -40,6 +40,24 @@ describe("resolverTextoContrato", () => {
     expect(texto).toContain("No");
     expect(texto).not.toContain("{{");
     expect(texto).toMatch(/1\.000\.000/);
+    expect(texto).not.toContain("$");
+  });
+
+  it("no formatea el año del vehículo como dinero", () => {
+    const texto = resolverTextoContrato("MODELO: {{vehiculo.modelo_anio}}", {
+      vehiculo: { modelo_anio: 2027 },
+    });
+
+    expect(texto).toBe("MODELO: 2027");
+  });
+
+  it("respeta el separador decimal colombiano en tasas", () => {
+    const texto = resolverTextoContrato(
+      "Tasa: {{financiamiento.tasa_ea}}%",
+      { financiamiento: { tasa_ea: 30.5 } },
+    );
+
+    expect(texto).toBe("Tasa: 30,5%");
   });
 
   it("usa guion cuando el dato no existe", () => {
@@ -61,6 +79,20 @@ describe("dividirBloquesContrato", () => {
       { tipo: "titulo", texto: "CONTRATO DE EMPEÑO" },
       { tipo: "parrafo", texto: "Primer párrafo." },
       { tipo: "parrafo", texto: "Segundo párrafo." },
+    ]);
+  });
+
+  it("agrupa los datos cortos de etiqueta para no partirlos", () => {
+    const bloques = dividirBloquesContrato(
+      "PLACA: ABC12D\n\nMARCA: Yamaha\n\nMOTOR: M123456\n\nPRIMERA: cláusula del contrato.",
+    );
+
+    expect(bloques).toEqual([
+      {
+        tipo: "parrafo",
+        texto: "PLACA: ABC12D\nMARCA: Yamaha\nMOTOR: M123456",
+      },
+      { tipo: "parrafo", texto: "PRIMERA: cláusula del contrato." },
     ]);
   });
 });

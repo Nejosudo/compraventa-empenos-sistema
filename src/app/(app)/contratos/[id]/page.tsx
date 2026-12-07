@@ -110,7 +110,10 @@ export default async function ContratoPage({
               </Button>
             ) : null}
             {contrato.estado === "emitido" ? (
-              <BotonImprimirContrato contratoId={contrato.id} />
+              <>
+                <BotonImprimirContrato contratoId={contrato.id} />
+                <BotonImprimirContrato contratoId={contrato.id} copia />
+              </>
             ) : null}
           </div>
         }

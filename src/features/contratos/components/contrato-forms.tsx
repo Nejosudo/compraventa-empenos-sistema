@@ -328,16 +328,60 @@ export function BotonImprimirContrato({
   );
 
   useEffect(() => {
-    if (state.status === "success") {
-      window.print();
+    if (state.status !== "success") return;
+    let banner: HTMLDivElement | null = null;
+    let style: HTMLStyleElement | null = null;
+
+    if (copia) {
+      banner = document.createElement("div");
+      banner.id = "copia-impresion";
+      banner.textContent = "COPIA";
+      Object.assign(banner.style, {
+        position: "fixed",
+        top: "120px",
+        left: "0",
+        right: "0",
+        display: "none",
+        justifyContent: "center",
+        zIndex: "9999",
+        color: "#000",
+        fontFamily: "Arial, sans-serif",
+        fontSize: "42px",
+        fontWeight: "900",
+        letterSpacing: "10px",
+        opacity: "0.7",
+        transform: "rotate(-8deg)",
+      } as Partial<CSSStyleDeclaration>);
+      style = document.createElement("style");
+      style.textContent =
+        "@media print { #copia-impresion { display: flex !important; } }";
+      document.body.append(style, banner);
     }
-  }, [state.status]);
+
+    window.print();
+
+    const limpiar = () => {
+      banner?.remove();
+      style?.remove();
+    };
+    window.addEventListener("afterprint", limpiar, { once: true });
+
+    return () => {
+      window.removeEventListener("afterprint", limpiar);
+      limpiar();
+    };
+  }, [state, copia]);
 
   return (
     <form action={formAction} className="print:hidden">
       <input type="hidden" name="contrato_id" value={contratoId} />
       <input type="hidden" name="copia" value={String(copia)} />
-      <Button type="submit" variant="outline" className="h-10" disabled={pending}>
+      <Button
+        type="submit"
+        variant="outline"
+        className="h-10"
+        disabled={pending}
+      >
         {pending ? <LoaderCircle className="animate-spin" /> : null}
         {copia ? "Imprimir copia" : "Imprimir"}
       </Button>
