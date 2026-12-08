@@ -4,9 +4,6 @@ Aplicación web multi-local para compraventa, empeños, financiamiento y ahorro
 programado. Reemplaza el sistema de escritorio anterior con Next.js + React +
 Supabase.
 
-> **Documentación de diseño:** vive localmente en `Documentation/` (ignorada por
-> git, no se versiona). Empieza por `Documentation/README.md` y revisa
-> `Documentation/memoria.md` para las reglas permanentes del proyecto.
 
 ## Estado
 
