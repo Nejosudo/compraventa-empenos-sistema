@@ -7,7 +7,7 @@ Supabase.
 
 ## Estado
 
-**Fase actual:** F5 cerrada y P0 de F2 cerrado. Siguiente: F6 (reportes, trazabilidad, import/export y notificaciones).
+**Fase actual:** F5 cerrada y F6 en curso (spec 014 cerrado). Siguiente: specs 015–017 (trazabilidad, alertas, import/export total y búsqueda global).
 
 Ya está listo:
 
@@ -63,14 +63,20 @@ Ya está listo:
   e inspección, reverso de pagos y caja, anulación de factura, inventario y acta
   imprimible, con bloqueos por financiamiento, ahorro, pagos pendientes o caja
   cerrada.
+- **Panel y reportes consolidados (spec 014):** panel del administrador con
+  variación mensual, cartera y mora; panel global del superadministrador;
+  reportes de operación, cartera e inventario; exportación CSV/PDF con hash,
+  storage privado, enlace firmado, historial e idempotencia auditada.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 112 tests unitarios y 6 E2E de humo con Playwright.
+- 118 tests unitarios y 6 E2E de humo con Playwright.
 
 **F1, F2, F3, F4 y F5 cerradas** (UAT de empeños, financiamiento, ahorro,
-contratos, facturas, recibos y devoluciones de ventas entregadas). Siguiente:
-F6 (reportes, trazabilidad, import/export y notificaciones). Las plantillas de
-compra, ahorro y actas quedan diferidas por decisión D-021. Cuando el proyecto supere ~70 %, se hará una revisión de pulido
-visual/frontend usando `find-skills` para encontrar skills de diseño verificadas.
+contratos, facturas, recibos y devoluciones de ventas entregadas). **F6 en
+curso:** spec 014 cerrado; siguen trazabilidad, alertas e import/export total.
+Las plantillas de compra, ahorro y actas quedan diferidas por decisión D-021.
+Cuando el proyecto supere ~70 %, se hará una revisión de pulido
+visual/frontend usando `find-skills` para encontrar skills de diseño
+verificadas.
 
 ## Requisitos
 

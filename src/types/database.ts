@@ -3083,6 +3083,73 @@ export type Database = {
         };
         Relationships: [];
       };
+      exportaciones: {
+        Row: {
+          created_at: string;
+          error: string | null;
+          estado: string;
+          filtros: NonNullable<Json>;
+          formato: string;
+          hash_sha256: string | null;
+          id: string;
+          idempotency_key: string | null;
+          local_id: string;
+          modulo: string;
+          nombre: string;
+          storage_path: string | null;
+          tamano: number;
+          usuario_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          error?: string | null;
+          estado?: string;
+          filtros?: NonNullable<Json>;
+          formato: string;
+          hash_sha256?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id: string;
+          modulo: string;
+          nombre: string;
+          storage_path?: string | null;
+          tamano?: number;
+          usuario_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          error?: string | null;
+          estado?: string;
+          filtros?: NonNullable<Json>;
+          formato?: string;
+          hash_sha256?: string | null;
+          id?: string;
+          idempotency_key?: string | null;
+          local_id?: string;
+          modulo?: string;
+          nombre?: string;
+          storage_path?: string | null;
+          tamano?: number;
+          usuario_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exportaciones_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exportaciones_usuario_id_fkey";
+            columns: ["usuario_id"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       factura_impresiones: {
         Row: {
           copia: boolean;
@@ -7142,6 +7209,21 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_registrar_exportacion: {
+        Args: {
+          p_error?: string;
+          p_estado?: string;
+          p_filtros: Json;
+          p_formato: string;
+          p_hash_sha256: string;
+          p_idempotency_key?: string;
+          p_modulo: string;
+          p_nombre: string;
+          p_storage_path: string;
+          p_tamano: number;
+        };
+        Returns: Json;
+      };
       fn_registrar_financiamiento: {
         Args: {
           p_aceptacion?: boolean;
@@ -7396,6 +7478,18 @@ export type Database = {
       };
       rpc_contrato_detalle: { Args: { p_contrato_id: string }; Returns: Json };
       rpc_dashboard_local: { Args: Record<PropertyKey, never>; Returns: Json };
+      rpc_dashboard_superadmin: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      rpc_reporte_cartera: {
+        Args: { p_desde: string; p_hasta: string };
+        Returns: Json;
+      };
+      rpc_reporte_inventario: {
+        Args: { p_desde: string; p_hasta: string };
+        Returns: Json;
+      };
       rpc_reporte_periodo: {
         Args: { p_desde: string; p_hasta: string };
         Returns: Json;

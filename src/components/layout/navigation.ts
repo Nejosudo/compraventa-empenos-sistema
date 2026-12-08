@@ -56,6 +56,12 @@ export const navigation: NavGroup[] = [
         icon: LayoutDashboard,
         roles: ALL_ROLES,
       },
+      {
+        href: "/superadmin",
+        label: "Panel global",
+        icon: ShieldCheck,
+        roles: ["superadmin"],
+      },
     ],
   },
   {

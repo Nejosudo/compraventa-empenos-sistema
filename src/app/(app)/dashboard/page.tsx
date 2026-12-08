@@ -85,6 +85,9 @@ export default async function DashboardPage() {
             {esSuperadmin ? (
               <>
                 <Button asChild variant="outline">
+                  <Link href="/superadmin">Panel global</Link>
+                </Button>
+                <Button asChild variant="outline">
                   <Link href="/superadmin/locales">Locales</Link>
                 </Button>
                 <Button asChild variant="outline">
@@ -178,6 +181,17 @@ export default async function DashboardPage() {
               href="/ventas"
               icon={<ShoppingCart className="size-4" aria-hidden="true" />}
             />
+            {esAdmin ? (
+              <KpiCard
+                title="Ventas del mes"
+                value={formatCOP(data.ventas_mes ?? 0)}
+                description={
+                  <Variacion valor={data.variacion_ventas_pct} />
+                }
+                href="/reportes"
+                icon={<ShoppingCart className="size-4" aria-hidden="true" />}
+              />
+            ) : null}
             <KpiCard
               title="Ventas sin entregar"
               value={String(data.ventas_sin_entrega)}
@@ -197,7 +211,9 @@ export default async function DashboardPage() {
                 <KpiCard
                   title="Utilidad del mes"
                   value={formatCOP(data.utilidad_mes ?? 0)}
-                  description="Utilidad bruta congelada de ventas"
+                  description={
+                    <Variacion valor={data.variacion_utilidad_pct} />
+                  }
                   href="/reportes"
                   icon={
                     <CircleDollarSign className="size-4" aria-hidden="true" />
@@ -209,6 +225,13 @@ export default async function DashboardPage() {
                   description={`Costo ${formatCOP(data.inventario_costo ?? 0)}`}
                   href="/inventario"
                   icon={<Boxes className="size-4" aria-hidden="true" />}
+                />
+                <KpiCard
+                  title="Cartera por recuperar"
+                  value={formatCOP(data.cartera_por_recuperar ?? 0)}
+                  description={`${data.cuotas_vencidas ?? 0} cuota(s) vencida(s) · ${data.clientes_en_mora ?? 0} cliente(s) en mora`}
+                  href="/reportes?vista=cartera"
+                  icon={<Banknote className="size-4" aria-hidden="true" />}
                 />
               </>
             ) : null}
@@ -282,6 +305,20 @@ export default async function DashboardPage() {
   );
 }
 
+function Variacion({ valor }: { valor: number | null | undefined }) {
+  if (valor === null || valor === undefined) {
+    return <span>Sin mes anterior para comparar</span>;
+  }
+
+  const positivo = valor >= 0;
+
+  return (
+    <span className={positivo ? "text-success" : "text-danger"}>
+      {positivo ? "▲" : "▼"} {Math.abs(valor).toFixed(1)}% vs mes anterior
+    </span>
+  );
+}
+
 function KpiCard({
   title,
   value,
@@ -291,7 +328,7 @@ function KpiCard({
 }: {
   title: string;
   value: string;
-  description: string;
+  description: React.ReactNode;
   href: string;
   icon: React.ReactNode;
 }) {
