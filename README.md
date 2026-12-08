@@ -7,7 +7,7 @@ Supabase.
 
 ## Estado
 
-**Fase actual:** F5 cerrada · Contratos, facturas y recibos. Siguiente: F6 (reportes, trazabilidad, import/export y notificaciones).
+**Fase actual:** F5 cerrada y P0 de F2 cerrado. Siguiente: F6 (reportes, trazabilidad, import/export y notificaciones).
 
 Ya está listo:
 
@@ -25,7 +25,7 @@ Ya está listo:
   locales, perfiles, roles, RLS, auditoría particionada, consecutivos,
   idempotencia, RPC de administración, hook de claims, bootstrap y seeds en
   `.supabase_sql/`.
-- Tests pgTAP de 39 archivos (667 aserciones) en verde.
+- Tests pgTAP de 40 archivos (687 aserciones) en verde.
 - **UI de administración (spec 002):** locales, usuarios con clave temporal,
   configuración, perfil, MFA TOTP obligatorio y auditoría.
 - **Storage privado (spec 003):** buckets privados, documentos con hash,
@@ -59,14 +59,17 @@ Ya está listo:
   `RC-AAAA-######`, snapshot, PDF, storage privado, hash, descarga firmada,
   impresión/copia auditada, anulación sincronizada con pagos y regularización
   de facturas históricas.
+- **Devoluciones de ventas entregadas (spec 013):** `DV-AAAA-######`, recepción
+  e inspección, reverso de pagos y caja, anulación de factura, inventario y acta
+  imprimible, con bloqueos por financiamiento, ahorro, pagos pendientes o caja
+  cerrada.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
 - 112 tests unitarios y 6 E2E de humo con Playwright.
 
 **F1, F2, F3, F4 y F5 cerradas** (UAT de empeños, financiamiento, ahorro,
-contratos, facturas y recibos). Siguiente: cerrar el P0 de devolución de ventas
-entregadas (RF-048) e iniciar F6 (reportes, trazabilidad, import/export y
-notificaciones). Las plantillas de compra, ahorro y actas quedan diferidas por
-decisión D-021. Cuando el proyecto supere ~70 %, se hará una revisión de pulido
+contratos, facturas, recibos y devoluciones de ventas entregadas). Siguiente:
+F6 (reportes, trazabilidad, import/export y notificaciones). Las plantillas de
+compra, ahorro y actas quedan diferidas por decisión D-021. Cuando el proyecto supere ~70 %, se hará una revisión de pulido
 visual/frontend usando `find-skills` para encontrar skills de diseño verificadas.
 
 ## Requisitos

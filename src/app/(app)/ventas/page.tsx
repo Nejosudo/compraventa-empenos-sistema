@@ -23,6 +23,13 @@ export const metadata = { title: "Ventas" };
 
 type SearchParams = Promise<{ q?: string; page?: string }>;
 
+const ESTADO_LABELS: Record<string, string> = {
+  confirmada: "Confirmada",
+  pagada: "Pagada",
+  anulada: "Anulada",
+  devuelta: "Devuelta",
+};
+
 const ENTREGA_LABELS: Record<string, string> = {
   pendiente: "Pendiente de entrega",
   entregada: "Entregada",
@@ -135,8 +142,8 @@ export default async function VentasPage({
                         {formatBusinessDate(venta.fecha_efectiva)}
                       </TableCell>
                       <TableCell>
-                        <span className="border-border bg-surface-2 rounded-full border px-2 py-0.5 text-xs capitalize">
-                          {venta.estado}
+                        <span className="border-border bg-surface-2 rounded-full border px-2 py-0.5 text-xs">
+                          {ESTADO_LABELS[venta.estado] ?? venta.estado}
                         </span>
                       </TableCell>
                       <TableCell className="text-text-secondary text-xs">

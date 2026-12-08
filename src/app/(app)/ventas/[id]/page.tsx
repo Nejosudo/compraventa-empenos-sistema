@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import {
   AnularVentaForm,
+  DevolucionVentaForm,
   EntregaForm,
 } from "@/features/ventas/components/venta-actions";
 import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
@@ -39,8 +40,17 @@ export default async function VentaPage({
   }
 
   const { id } = await params;
-  const { venta, cliente, articulo, pagos, factura, entrega } =
-    await getVentaDetalle(id);
+  const {
+    venta,
+    cliente,
+    articulo,
+    pagos,
+    factura,
+    entrega,
+    devolucion,
+    financiamientoActivo,
+    ahorroAplicado,
+  } = await getVentaDetalle(id);
 
   if (!venta) {
     notFound();
@@ -54,9 +64,16 @@ export default async function VentaPage({
     ? (cliente.razon_social ??
       [cliente.nombres, cliente.apellidos].filter(Boolean).join(" "))
     : "—";
-  const anulada = venta.estado === "anulada";
+  const anulada =
+    venta.estado === "anulada" || venta.estado === "devuelta";
+  const devuelta = venta.estado === "devuelta";
   const pendienteEntrega =
     venta.estado_entrega === "pendiente" && !anulada;
+  const bloqueoDevolucion = financiamientoActivo
+    ? "La venta tiene un financiamiento vigente. Anúlalo o liquídalo antes de devolver."
+    : ahorroAplicado
+      ? "La venta tiene una aplicación de ahorro. Revierte primero el ahorro."
+      : null;
   const pagosPendientes = pagos.some(
     (pago) =>
       !pago.anulado &&
@@ -79,7 +96,7 @@ export default async function VentaPage({
     <div className="space-y-6">
       <PageHeader
         title={`Venta ${venta.numero}`}
-        description={`${venta.estado} · ${formatBusinessDate(venta.fecha_efectiva)}`}
+        description={`${venta.estado === "devuelta" ? "Devuelta" : venta.estado} · ${formatBusinessDate(venta.fecha_efectiva)}`}
         actions={
           <div className="flex gap-2">
             <Button asChild variant="outline" className="h-10">
@@ -141,7 +158,9 @@ export default async function VentaPage({
               value={
                 venta.estado_entrega === "entregada"
                   ? `Entregada ${venta.fecha_entrega ? formatDateTime(venta.fecha_entrega) : ""}`
-                  : venta.estado_entrega
+                  : venta.estado_entrega === "anulada" && devuelta
+                    ? "Anulada por devolución"
+                    : venta.estado_entrega
               }
             />
             <Dato label="Precio" value={formatCOP(venta.precio_venta)} />
@@ -160,7 +179,9 @@ export default async function VentaPage({
           <CardHeader>
             <CardTitle>Pagos</CardTitle>
             <CardDescription>
-              La suma de pagos debe igualar el total de la venta.
+              {devuelta
+                ? "Pagos revertidos por la devolución."
+                : "La suma de pagos debe igualar el total de la venta."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
@@ -180,20 +201,28 @@ export default async function VentaPage({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="money">{formatCOP(pago.monto)}</span>
-                    <span
-                      className={`rounded-full border px-2 py-0.5 text-xs ${
-                        pago.estado_verificacion === "verificado"
-                          ? "border-success-border bg-success-surface text-success"
-                          : pago.estado_verificacion === "rechazado"
-                            ? "border-danger-border bg-danger-surface text-danger"
-                            : pago.estado_verificacion === "pendiente"
-                              ? "border-warning-border bg-warning-surface text-warning"
-                              : "border-border bg-surface-2 text-text-muted"
-                      }`}
-                    >
-                      {pago.estado_verificacion}
+                    <span className={`money ${pago.anulado ? "line-through" : ""}`}>
+                      {formatCOP(pago.monto)}
                     </span>
+                    {pago.anulado ? (
+                      <span className="border-danger-border bg-danger-surface text-danger rounded-full border px-2 py-0.5 text-xs">
+                        Anulado
+                      </span>
+                    ) : (
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-xs ${
+                          pago.estado_verificacion === "verificado"
+                            ? "border-success-border bg-success-surface text-success"
+                            : pago.estado_verificacion === "rechazado"
+                              ? "border-danger-border bg-danger-surface text-danger"
+                              : pago.estado_verificacion === "pendiente"
+                                ? "border-warning-border bg-warning-surface text-warning"
+                                : "border-border bg-surface-2 text-text-muted"
+                        }`}
+                      >
+                        {pago.estado_verificacion}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -242,7 +271,7 @@ export default async function VentaPage({
         </Card>
       </div>
 
-      {esAdmin && costo !== null && utilidad !== null ? (
+      {esAdmin && !anulada && costo !== null && utilidad !== null ? (
         <Card className="ring-border">
           <CardHeader>
             <CardTitle>Rentabilidad</CardTitle>
@@ -317,12 +346,55 @@ export default async function VentaPage({
         />
       ) : null}
 
-      <ContratoOficialCard
-        tipo={venta.con_traspaso ? "VENTA_CON" : "VENTA_SIN"}
-        entidadTipo="venta"
-        entidadId={venta.id}
-        descripcion="Genera el contrato de venta con o sin traspaso según la operación."
-      />
+      {!anulada ? (
+        <ContratoOficialCard
+          tipo={venta.con_traspaso ? "VENTA_CON" : "VENTA_SIN"}
+          entidadTipo="venta"
+          entidadId={venta.id}
+          descripcion="Genera el contrato de venta con o sin traspaso según la operación."
+        />
+      ) : null}
+
+      {devuelta && devolucion ? (
+        <Card className="ring-border">
+          <CardHeader>
+            <CardTitle>Devolución {devolucion.numero}</CardTitle>
+            <CardDescription>
+              {formatBusinessDate(devolucion.fecha_efectiva)} · Reembolso{" "}
+              {formatCOP(devolucion.monto_reembolso)} · Artículo{" "}
+              {devolucion.estado_articulo === "en_reparacion"
+                ? "en reparación"
+                : "disponible"}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <Link href={`/devoluciones/${devolucion.id}`}>Ver acta</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {esAdmin && venta.estado_entrega === "entregada" && !anulada ? (
+        <Card className="ring-border">
+          <CardHeader>
+            <CardTitle>Devolución</CardTitle>
+            <CardDescription>
+              Recibe el artículo, revierte pagos, anula la factura y actualiza el
+              inventario. Solo para ventas entregadas.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {bloqueoDevolucion ? (
+              <div className="border-warning-border bg-warning-surface rounded-xl border p-3 text-sm text-warning">
+                {bloqueoDevolucion}
+              </div>
+            ) : (
+              <DevolucionVentaForm ventaId={venta.id} />
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
 
       {esAdmin && pendienteEntrega ? (
         <Card className="ring-border">

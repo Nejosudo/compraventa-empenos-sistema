@@ -9,6 +9,7 @@ import { asegurarPdfFactura } from "@/features/facturas/server";
 import { fieldErrors } from "@/lib/validation";
 import {
   anularVentaSchema,
+  devolucionVentaSchema,
   entregaSchema,
   rentabilidadSchema,
   ventaSchema,
@@ -258,6 +259,72 @@ export async function verificarPagoVentaAction(
   revalidatePath("/auditoria");
 
   return { status: "success", message: "Pago verificado." };
+}
+
+export async function registrarDevolucionVentaAction(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const ctx = await requireProfile();
+
+  if (ctx.app.rol !== "administrador") {
+    return {
+      status: "error",
+      message: "Solo el administrador registra devoluciones.",
+    };
+  }
+
+  const parsed = devolucionVentaSchema.safeParse({
+    venta_id: formData.get("venta_id"),
+    motivo: formData.get("motivo"),
+    receptor_nombre: formData.get("receptor_nombre"),
+    receptor_documento: formData.get("receptor_documento"),
+    receptor_telefono: formData.get("receptor_telefono"),
+    estado_articulo: formData.get("estado_articulo"),
+    inspeccion: formData.get("inspeccion"),
+    observaciones: formData.get("observaciones"),
+  });
+
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Revisa los datos de la devolución.",
+      fields: fieldErrors(parsed.error),
+    };
+  }
+
+  const supabase = await createClient();
+  const { data: devolucionId, error } = await supabase.rpc(
+    "fn_registrar_devolucion_venta",
+    {
+      p_venta_id: parsed.data.venta_id,
+      p_motivo: parsed.data.motivo,
+      p_receptor_nombre: parsed.data.receptor_nombre,
+      p_receptor_documento: parsed.data.receptor_documento,
+      p_receptor_telefono: parsed.data.receptor_telefono,
+      p_estado_articulo: parsed.data.estado_articulo,
+      p_inspeccion: parsed.data.inspeccion,
+      p_observaciones: parsed.data.observaciones,
+      p_idempotency_key: `devolucion-venta-${parsed.data.venta_id}`,
+    },
+  );
+
+  if (error || !devolucionId) {
+    return {
+      status: "error",
+      message: error ? mensajeRpc(error) : "No se pudo registrar la devolución.",
+    };
+  }
+
+  revalidatePath(`/ventas/${parsed.data.venta_id}`);
+  revalidatePath("/ventas");
+  revalidatePath("/inventario");
+  revalidatePath("/caja");
+  revalidatePath("/facturas");
+  revalidatePath("/contratos");
+  revalidatePath("/auditoria");
+
+  redirect(`/devoluciones/${devolucionId}`);
 }
 
 export async function anularVentaAction(

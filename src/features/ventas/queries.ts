@@ -194,6 +194,9 @@ export async function getVentaDetalle(id: string) {
       factura: null,
       items: [],
       entrega: null,
+      devolucion: null,
+      financiamientoActivo: false,
+      ahorroAplicado: false,
     };
   }
 
@@ -265,6 +268,32 @@ export async function getVentaDetalle(id: string) {
     .limit(1)
     .maybeSingle();
 
+  const [{ data: financiamiento }, { data: ahorroAplicacion }] =
+    await Promise.all([
+      supabase
+        .from("financiamientos")
+        .select("id")
+        .eq("venta_id", id)
+        .eq("anulado", false)
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("ahorro_aplicaciones")
+        .select("id")
+        .eq("venta_id", id)
+        .eq("anulado", false)
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
+  const devolucionResult = await supabase
+    .from("devoluciones_venta")
+    .select(
+      "id, numero, fecha_efectiva, motivo, receptor_nombre, receptor_documento, receptor_telefono, inspeccion, observaciones, estado_articulo, monto_reembolso, pagos_snapshot, created_at",
+    )
+    .eq("venta_id", id)
+    .maybeSingle();
+
   return {
     venta,
     cliente: clienteResult.data,
@@ -273,5 +302,80 @@ export async function getVentaDetalle(id: string) {
     factura: facturaResult.data,
     items: itemsResult.data ?? [],
     entrega: entregaResult.data,
+    devolucion: devolucionResult.data,
+    financiamientoActivo: Boolean(financiamiento),
+    ahorroAplicado: Boolean(ahorroAplicacion),
+  };
+}
+
+
+export async function getDevolucionDetalle(id: string) {
+  const ctx = await requireProfile();
+  const supabase = await createClient();
+
+  const { data: devolucion, error } = await supabase
+    .from("devoluciones_venta")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error || !devolucion) {
+    return { detalle: null, error: error?.message ?? "Devolución no encontrada." };
+  }
+
+  const [{ data: venta }, { data: cliente }, { data: articulo }, { data: local }, { data: factura }] =
+    await Promise.all([
+      supabase
+        .from("ventas")
+        .select("id, numero, total, fecha_efectiva, estado")
+        .eq("id", devolucion.venta_id)
+        .maybeSingle(),
+      (ctx.app.rol === "colaborador"
+        ? supabase
+            .from("vw_clientes_colaborador")
+            .select(
+              "id, tipo_documento, documento, nombres, apellidos, razon_social, telefono, direccion",
+            )
+            .eq("id", devolucion.cliente_id)
+            .maybeSingle()
+        : supabase
+            .from("clientes")
+            .select(
+              "id, tipo_documento, documento, nombres, apellidos, razon_social, telefono, direccion",
+            )
+            .eq("id", devolucion.cliente_id)
+            .maybeSingle()),
+      supabase
+        .from("articulos")
+        .select("id, codigo_interno, descripcion, marca, modelo, serial, placa")
+        .eq("id", devolucion.articulo_id)
+        .maybeSingle(),
+      supabase
+        .from("locales")
+        .select("nombre, nit, direccion, ciudad, departamento, telefono, email")
+        .eq("id", devolucion.local_id)
+        .maybeSingle(),
+      devolucion.factura_id
+        ? supabase
+            .from("facturas")
+            .select("id, numero, estado, total")
+            .eq("id", devolucion.factura_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+
+  return {
+    detalle: {
+      devolucion,
+      venta,
+      cliente,
+      articulo,
+      local,
+      factura,
+      pagos: Array.isArray(devolucion.pagos_snapshot)
+        ? (devolucion.pagos_snapshot as Record<string, unknown>[])
+        : [],
+    },
+    error: null,
   };
 }

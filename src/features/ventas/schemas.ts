@@ -71,6 +71,17 @@ export const anularVentaSchema = z.object({
   motivo: z.string().trim().min(1, "Obligatorio.").max(500),
 });
 
+export const devolucionVentaSchema = z.object({
+  venta_id: uuidSchema,
+  motivo: z.string().trim().min(1, "Obligatorio.").max(500),
+  receptor_nombre: z.string().trim().min(1, "Obligatorio.").max(200),
+  receptor_documento: optionalText(40),
+  receptor_telefono: optionalText(40),
+  estado_articulo: z.enum(["disponible", "en_reparacion"]),
+  inspeccion: optionalText(500),
+  observaciones: optionalText(500),
+});
+
 export const rentabilidadSchema = z.object({
   articulo_id: uuidSchema,
   precio_venta: z.coerce.number().positive(),

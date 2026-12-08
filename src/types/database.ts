@@ -2127,6 +2127,154 @@ export type Database = {
           },
         ];
       };
+      devoluciones_venta: {
+        Row: {
+          articulo_id: string;
+          cliente_id: string;
+          created_at: string;
+          created_by: string | null;
+          estado_articulo: Database["public"]["Enums"]["estado_articulo"];
+          factura_id: string | null;
+          fecha_efectiva: string;
+          id: string;
+          idempotency_key: string | null;
+          inspeccion: string | null;
+          local_id: string;
+          monto_reembolso: number;
+          motivo: string;
+          numero: string;
+          observaciones: string | null;
+          pagos_snapshot: NonNullable<Json>;
+          receptor_documento: string | null;
+          receptor_nombre: string;
+          receptor_telefono: string | null;
+          venta_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          articulo_id: string;
+          cliente_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          estado_articulo?: Database["public"]["Enums"]["estado_articulo"];
+          factura_id?: string | null;
+          fecha_efectiva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          inspeccion?: string | null;
+          local_id: string;
+          monto_reembolso?: number;
+          motivo: string;
+          numero: string;
+          observaciones?: string | null;
+          pagos_snapshot?: NonNullable<Json>;
+          receptor_documento?: string | null;
+          receptor_nombre: string;
+          receptor_telefono?: string | null;
+          venta_id: string;
+        };
+        Update: {
+          articulo_id?: string;
+          cliente_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          estado_articulo?: Database["public"]["Enums"]["estado_articulo"];
+          factura_id?: string | null;
+          fecha_efectiva?: string;
+          id?: string;
+          idempotency_key?: string | null;
+          inspeccion?: string | null;
+          local_id?: string;
+          monto_reembolso?: number;
+          motivo?: string;
+          numero?: string;
+          observaciones?: string | null;
+          pagos_snapshot?: NonNullable<Json>;
+          receptor_documento?: string | null;
+          receptor_nombre?: string;
+          receptor_telefono?: string | null;
+          venta_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "devoluciones_venta_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "articulos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_comprables";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_articulo_id_fkey";
+            columns: ["articulo_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_articulos_vendibles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "clientes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_cliente_id_fkey";
+            columns: ["cliente_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_clientes_colaborador";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_factura_id_fkey";
+            columns: ["factura_id"];
+            isOneToOne: false;
+            referencedRelation: "facturas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "ventas";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "devoluciones_venta_venta_id_fkey";
+            columns: ["venta_id"];
+            isOneToOne: false;
+            referencedRelation: "vw_ventas_colaborador";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       documentos: {
         Row: {
           created_at: string;
@@ -6915,6 +7063,20 @@ export type Database = {
       fn_registrar_descarga_factura: {
         Args: { p_documento_id: string };
         Returns: undefined;
+      };
+      fn_registrar_devolucion_venta: {
+        Args: {
+          p_estado_articulo?: Database["public"]["Enums"]["estado_articulo"];
+          p_idempotency_key?: string;
+          p_inspeccion?: string;
+          p_motivo: string;
+          p_observaciones?: string;
+          p_receptor_documento?: string;
+          p_receptor_nombre: string;
+          p_receptor_telefono?: string;
+          p_venta_id: string;
+        };
+        Returns: string;
       };
       fn_registrar_documento: {
         Args: {
