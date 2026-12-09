@@ -7,7 +7,7 @@ Supabase.
 
 ## Estado
 
-**Fase actual:** F5 cerrada y F6 en curso (specs 014, 015, 016 y 017 implementados; falta UAT del ZIP total con superadministrador).
+**Fase actual:** F5 cerrada y F6 implementado con UAT completada (specs 014–017).
 
 Ya está listo:
 
@@ -82,8 +82,8 @@ Ya está listo:
 
 **F1, F2, F3, F4 y F5 cerradas** (UAT de empeños, financiamiento, ahorro,
 contratos, facturas, recibos y devoluciones de ventas entregadas). **F6
-implementado:** specs 014–017; queda la UAT del respaldo ZIP total con un
-superadministrador y la migración histórica de operaciones (F7).
+implementado y con UAT:** specs 014–017. Queda la migración histórica de
+operaciones (F7).
 Las plantillas de compra, ahorro y actas quedan diferidas por decisión D-021.
 Cuando el proyecto supere ~70 %, se hará una revisión de pulido
 visual/frontend usando `find-skills` para encontrar skills de diseño

@@ -314,10 +314,8 @@ export async function exportarTotalAction(input: {
     return { ok: false, message: "Selecciona el local a exportar." };
   }
 
+  const supabase = await createClient();
   const admin = createAdminClient();
-  // Nombre de tabla dinámico: el manifiesto recorre todas las tablas del local.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const adminAny = admin as any;
   const archivos: Record<string, Uint8Array> = {};
   const manifiesto: {
     generado_en: string;
@@ -347,93 +345,126 @@ export async function exportarTotalAction(input: {
     ],
   };
 
-  for (const { tabla, local } of TABLAS) {
-    let consulta = adminAny.from(tabla).select("*").limit(MAX_FILAS_TABLA);
+  const LOTE_TABLAS = 8;
 
-    if (alcance === "local" && local) {
-      consulta = consulta.eq(local, input.local_id!);
+  for (let inicio = 0; inicio < TABLAS.length; inicio += LOTE_TABLAS) {
+    const lote = TABLAS.slice(inicio, inicio + LOTE_TABLAS);
+    const resultados = await Promise.all(
+      lote.map(async ({ tabla }) => ({
+        tabla,
+        ...(await supabase.rpc("fn_exportar_tabla", {
+          p_tabla: tabla,
+          p_local_id: alcance === "local" ? input.local_id : undefined,
+        })),
+      })),
+    );
+
+    for (const { tabla, data, error } of resultados) {
+      if (error || !Array.isArray(data)) {
+        manifiesto.notas.push(
+          `Tabla ${tabla} omitida: ${error?.message ?? "sin datos"}`,
+        );
+        continue;
+      }
+
+      const filas = data as Record<string, unknown>[];
+      const columnas = [...new Set(filas.flatMap((fila) => Object.keys(fila)))];
+      const csv = construirCsv({ columnas, filas });
+      const bytes = strToU8(csv);
+
+      archivos[`data/${tabla}.csv`] = bytes;
+      manifiesto.tablas.push({
+        tabla,
+        filas: filas.length,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+      });
     }
-
-    const { data, error } = await consulta;
-
-    if (error || !data) {
-      manifiesto.notas.push(
-        `Tabla ${tabla} omitida: ${error?.message ?? "sin datos"}`,
-      );
-      continue;
-    }
-
-    const filas = data as Record<string, unknown>[];
-    const columnas = [...new Set(filas.flatMap((fila) => Object.keys(fila)))];
-    const csv = construirCsv({ columnas, filas });
-    const bytes = strToU8(csv);
-
-    archivos[`data/${tabla}.csv`] = bytes;
-    manifiesto.tablas.push({
-      tabla,
-      filas: filas.length,
-      sha256: createHash("sha256").update(bytes).digest("hex"),
-    });
   }
 
   let documentosBytes = 0;
 
-  const { data: documentos } = await (alcance === "local"
-    ? admin
-        .from("documentos")
-        .select("id, nombre, storage_path, entidad_tipo")
-        .eq("local_id", input.local_id!)
-        .limit(2000)
-    : admin
-        .from("documentos")
-        .select("id, nombre, storage_path, entidad_tipo")
-        .limit(2000));
+  const { data: documentosData } = await supabase.rpc("fn_exportar_tabla", {
+    p_tabla: "documentos",
+    p_local_id: alcance === "local" ? input.local_id : undefined,
+  });
 
-  for (const documento of documentos ?? []) {
-    const bucket =
-      documento.entidad_tipo === "articulo"
-        ? "operativo"
-        : documento.entidad_tipo === "contrato"
-          ? "contratos"
-          : documento.entidad_tipo === "factura"
-            ? "facturas"
-            : "sensible";
+  const documentos = Array.isArray(documentosData)
+    ? (documentosData as Record<string, unknown>[]).slice(0, 2000)
+    : [];
 
-    const { data: archivo, error } = await admin.storage
-      .from(bucket)
-      .download(documento.storage_path);
+  const LOTE_DOCUMENTOS = 6;
 
-    if (error || !archivo) {
+  for (let inicio = 0; inicio < documentos.length; inicio += LOTE_DOCUMENTOS) {
+    const lote = documentos.slice(inicio, inicio + LOTE_DOCUMENTOS);
+
+    const resultados = await Promise.all(
+      lote.map(async (documento) => {
+        const idDocumento = String(documento.id ?? "");
+        const nombreDocumento = String(documento.nombre ?? "documento");
+        const storagePath = String(documento.storage_path ?? "");
+        const entidadTipo = String(documento.entidad_tipo ?? "");
+
+        const bucket =
+          entidadTipo === "articulo"
+            ? "operativo"
+            : entidadTipo === "contrato"
+              ? "contratos"
+              : entidadTipo === "factura"
+                ? "facturas"
+                : "sensible";
+
+        const { data: archivo, error } = await admin.storage
+          .from(bucket)
+          .download(storagePath);
+
+        if (error || !archivo) {
+          return {
+            id: idDocumento,
+            nombre: nombreDocumento,
+            buffer: null,
+          };
+        }
+
+        return {
+          id: idDocumento,
+          nombre: nombreDocumento,
+          buffer: new Uint8Array(await archivo.arrayBuffer()),
+        };
+      }),
+    );
+
+    for (const resultado of resultados) {
+      if (!resultado.buffer) {
+        manifiesto.documentos.push({
+          id: resultado.id,
+          nombre: resultado.nombre,
+          bytes: 0,
+          sha256: null,
+          faltante: true,
+        });
+        continue;
+      }
+
+      documentosBytes += resultado.buffer.length;
+
+      if (documentosBytes > MAX_DOCUMENTOS_BYTES) {
+        return {
+          ok: false,
+          message:
+            "Los documentos superan 50 MB. Exporta por local o reduce el alcance.",
+        };
+      }
+
+      const entrada = `documentos/${resultado.id}-${resultado.nombre.replace(/[^\w.-]+/g, "_")}`;
+      archivos[entrada] = resultado.buffer;
       manifiesto.documentos.push({
-        id: documento.id,
-        nombre: documento.nombre,
-        bytes: 0,
-        sha256: null,
-        faltante: true,
+        id: resultado.id,
+        nombre: resultado.nombre,
+        bytes: resultado.buffer.length,
+        sha256: createHash("sha256").update(resultado.buffer).digest("hex"),
+        faltante: false,
       });
-      continue;
     }
-
-    const buffer = new Uint8Array(await archivo.arrayBuffer());
-    documentosBytes += buffer.length;
-
-    if (documentosBytes > MAX_DOCUMENTOS_BYTES) {
-      return {
-        ok: false,
-        message:
-          "Los documentos superan 50 MB. Exporta por local o reduce el alcance.",
-      };
-    }
-
-    const entrada = `documentos/${documento.id}-${documento.nombre.replace(/[^\w.-]+/g, "_")}`;
-    archivos[entrada] = buffer;
-    manifiesto.documentos.push({
-      id: documento.id,
-      nombre: documento.nombre,
-      bytes: buffer.length,
-      sha256: createHash("sha256").update(buffer).digest("hex"),
-      faltante: false,
-    });
   }
 
   const manifiestoJson = JSON.stringify(manifiesto, null, 2);
@@ -475,48 +506,32 @@ export async function exportarTotalAction(input: {
     return { ok: false, message: "No se pudo guardar el ZIP." };
   }
 
-  const { data: registro, error: registroError } = await admin
-    .from("exportaciones")
-    .insert({
-      local_id: alcance === "local" ? (input.local_id ?? null) : null,
-      usuario_id: ctx.profile.id,
-      modulo: "total",
-      formato: "zip",
-      filtros: { alcance, local_id: manifiesto.local_id },
-      nombre,
-      storage_path: ruta,
-      tamano: zip.length,
-      hash_sha256: hash,
-      estado: "generado",
-      idempotency_key: null,
-    })
-    .select("id")
-    .single();
+  const { data: registro, error: registroError } = await supabase.rpc(
+    "fn_registrar_exportacion_total",
+    {
+      p_alcance: alcance,
+      p_local_id:
+        alcance === "local" ? (input.local_id ?? undefined) : undefined,
+      p_nombre: nombre,
+      p_storage_path: ruta,
+      p_tamano: zip.length,
+      p_hash_sha256: hash,
+      p_resumen: {
+        alcance,
+        local_id: manifiesto.local_id,
+        tablas: manifiesto.tablas.length,
+        documentos: manifiesto.documentos.length,
+        bytes: zip.length,
+        hash,
+      },
+    },
+  );
 
   if (registroError || !registro) {
+    console.error("[exportarTotal] no se registró", registroError);
     await admin.storage.from("exportaciones").remove([ruta]);
     return { ok: false, message: "No se registró la exportación total." };
   }
-
-  await admin.from("auditoria").insert({
-    local_id: alcance === "local" ? (input.local_id ?? null) : null,
-    actor_id: ctx.profile.id,
-    actor_email: ctx.profile.email,
-    actor_rol: ctx.profile.rol,
-    actor_tipo: "usuario",
-    accion: "export",
-    tabla: "exportaciones",
-    registro_id: registro.id,
-    motivo: "Exportación total solicitada por el superadministrador",
-    datos_despues: {
-      alcance,
-      local_id: manifiesto.local_id,
-      tablas: manifiesto.tablas.length,
-      documentos: manifiesto.documentos.length,
-      bytes: zip.length,
-      hash,
-    },
-  });
 
   const { data: firmado } = await admin.storage
     .from("exportaciones")

@@ -7364,6 +7364,10 @@ export type Database = {
         Args: { p_desde?: string; p_hasta?: string; p_modulo: string };
         Returns: Json;
       };
+      fn_exportar_tabla: {
+        Args: { p_local_id?: string; p_tabla: string };
+        Returns: Json;
+      };
       fn_extender_reserva: {
         Args: { p_motivo: string; p_nueva_fecha: string; p_reserva_id: string };
         Returns: undefined;
@@ -7676,6 +7680,18 @@ export type Database = {
           p_idempotency_key?: string;
           p_modulo: string;
           p_nombre: string;
+          p_storage_path: string;
+          p_tamano: number;
+        };
+        Returns: Json;
+      };
+      fn_registrar_exportacion_total: {
+        Args: {
+          p_alcance: string;
+          p_hash_sha256: string;
+          p_local_id?: string;
+          p_nombre: string;
+          p_resumen: Json;
           p_storage_path: string;
           p_tamano: number;
         };
