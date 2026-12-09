@@ -4501,6 +4501,109 @@ export type Database = {
           },
         ];
       };
+      notificaciones: {
+        Row: {
+          archivada: boolean;
+          archivada_en: string | null;
+          clave: string;
+          created_at: string;
+          destinatario_id: string;
+          entidad_id: string | null;
+          entidad_tipo: string | null;
+          id: string;
+          leida: boolean;
+          leida_en: string | null;
+          local_id: string;
+          mensaje: string;
+          severidad: string;
+          tipo: string;
+          titulo: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archivada?: boolean;
+          archivada_en?: string | null;
+          clave: string;
+          created_at?: string;
+          destinatario_id: string;
+          entidad_id?: string | null;
+          entidad_tipo?: string | null;
+          id?: string;
+          leida?: boolean;
+          leida_en?: string | null;
+          local_id: string;
+          mensaje: string;
+          severidad?: string;
+          tipo: string;
+          titulo: string;
+        };
+        Update: {
+          archivada?: boolean;
+          archivada_en?: string | null;
+          clave?: string;
+          created_at?: string;
+          destinatario_id?: string;
+          entidad_id?: string | null;
+          entidad_tipo?: string | null;
+          id?: string;
+          leida?: boolean;
+          leida_en?: string | null;
+          local_id?: string;
+          mensaje?: string;
+          severidad?: string;
+          tipo?: string;
+          titulo?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notificaciones_destinatario_id_fkey";
+            columns: ["destinatario_id"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notificaciones_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notificaciones_preferencias: {
+        Row: {
+          activo: boolean;
+          created_at: string;
+          tipo: string;
+          updated_at: string;
+          usuario_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activo?: boolean;
+          created_at?: string;
+          tipo: string;
+          updated_at?: string;
+          usuario_id: string;
+        };
+        Update: {
+          activo?: boolean;
+          created_at?: string;
+          tipo?: string;
+          updated_at?: string;
+          usuario_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notificaciones_preferencias_usuario_id_fkey";
+            columns: ["usuario_id"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       parametros_local: {
         Row: {
           clave: string;
@@ -5131,6 +5234,73 @@ export type Database = {
             columns: ["local_id"];
             isOneToOne: false;
             referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recordatorios: {
+        Row: {
+          created_at: string;
+          entidad_id: string;
+          entidad_tipo: string;
+          estado: string;
+          fecha_referencia: string;
+          franja_dias: number;
+          id: string;
+          local_id: string;
+          mensaje: string;
+          monto: number | null;
+          notificacion_id: string | null;
+          notificado_en: string | null;
+          severidad: string;
+          tipo: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          entidad_id: string;
+          entidad_tipo: string;
+          estado?: string;
+          fecha_referencia: string;
+          franja_dias: number;
+          id?: string;
+          local_id: string;
+          mensaje: string;
+          monto?: number | null;
+          notificacion_id?: string | null;
+          notificado_en?: string | null;
+          severidad?: string;
+          tipo: string;
+        };
+        Update: {
+          created_at?: string;
+          entidad_id?: string;
+          entidad_tipo?: string;
+          estado?: string;
+          fecha_referencia?: string;
+          franja_dias?: number;
+          id?: string;
+          local_id?: string;
+          mensaje?: string;
+          monto?: number | null;
+          notificacion_id?: string | null;
+          notificado_en?: string | null;
+          severidad?: string;
+          tipo?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recordatorios_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recordatorios_notificacion_id_fkey";
+            columns: ["notificacion_id"];
+            isOneToOne: false;
+            referencedRelation: "notificaciones";
             referencedColumns: ["id"];
           },
         ];
@@ -6697,6 +6867,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      fn_archivar_notificacion: {
+        Args: { p_archivada: boolean; p_notificacion_id: string };
+        Returns: Json;
+      };
       fn_archivar_plantilla_contrato: {
         Args: { p_motivo?: string; p_plantilla_id: string };
         Returns: undefined;
@@ -6914,6 +7088,20 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_crear_notificacion: {
+        Args: {
+          p_clave: string;
+          p_destinatario_id: string;
+          p_entidad_id?: string;
+          p_entidad_tipo?: string;
+          p_local_id: string;
+          p_mensaje: string;
+          p_severidad: string;
+          p_tipo: string;
+          p_titulo: string;
+        };
+        Returns: string;
+      };
       fn_crear_perfil: {
         Args: {
           p_apellidos: string;
@@ -7047,6 +7235,10 @@ export type Database = {
         Args: { p_contrato_id: string; p_documento_id: string; p_hash: string };
         Returns: undefined;
       };
+      fn_generar_recordatorios: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       fn_guardar_branding_local: {
         Args: {
           p_encabezado_texto?: string;
@@ -7056,6 +7248,10 @@ export type Database = {
           p_sello_path: string;
         };
         Returns: undefined;
+      };
+      fn_guardar_preferencia: {
+        Args: { p_activo: boolean; p_tipo: string };
+        Returns: Json;
       };
       fn_liquidar_empeno: {
         Args: { p_empeno_id: string; p_fecha_corte?: string };
@@ -7069,6 +7265,10 @@ export type Database = {
         Args: { p_habilitado: boolean; p_perfil_id: string };
         Returns: undefined;
       };
+      fn_marcar_notificacion: {
+        Args: { p_leida: boolean; p_notificacion_id: string };
+        Returns: Json;
+      };
       fn_marcar_password_cambiada: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
@@ -7076,6 +7276,10 @@ export type Database = {
       fn_marcar_password_temporal: {
         Args: { p_perfil_id: string };
         Returns: undefined;
+      };
+      fn_marcar_todas_leidas: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
       };
       fn_pagar_liquidacion_financiamiento: {
         Args: {
@@ -7585,6 +7789,10 @@ export type Database = {
         Args: { p_desde?: string; p_hasta?: string };
         Returns: Json;
       };
+      rpc_contador_notificaciones: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       rpc_contrato_detalle: { Args: { p_contrato_id: string }; Returns: Json };
       rpc_dashboard_local: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_dashboard_superadmin: {
@@ -7593,6 +7801,14 @@ export type Database = {
       };
       rpc_inconsistencias: {
         Args: { p_estado?: string; p_local_id?: string; p_severidad?: string };
+        Returns: Json;
+      };
+      rpc_notificaciones: {
+        Args: { p_estado?: string; p_limite?: number; p_tipo?: string };
+        Returns: Json;
+      };
+      rpc_preferencias_notificacion: {
+        Args: Record<PropertyKey, never>;
         Returns: Json;
       };
       rpc_reporte_cartera: {

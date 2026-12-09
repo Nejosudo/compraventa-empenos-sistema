@@ -1,6 +1,7 @@
 import {
   Banknote,
   BarChart3,
+  Bell,
   Boxes,
   CalendarClock,
   ClipboardList,
@@ -203,6 +204,12 @@ export const navigation: NavGroup[] = [
   {
     label: "Cuenta",
     items: [
+      {
+        href: "/notificaciones",
+        label: "Notificaciones",
+        icon: Bell,
+        roles: ["administrador", "colaborador"],
+      },
       {
         href: "/perfil",
         label: "Mi perfil",
