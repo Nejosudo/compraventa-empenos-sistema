@@ -6,6 +6,7 @@ import {
   ClipboardList,
   FileText,
   HandCoins,
+  History,
   Landmark,
   LayoutDashboard,
   PenLine,
@@ -149,6 +150,12 @@ export const navigation: NavGroup[] = [
         label: "Reportes",
         icon: BarChart3,
         roles: ["administrador"],
+      },
+      {
+        href: "/trazabilidad",
+        label: "Trazabilidad",
+        icon: History,
+        roles: ["administrador", "colaborador"],
       },
       {
         href: "/nomina",

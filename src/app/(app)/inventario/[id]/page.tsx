@@ -18,6 +18,7 @@ import { getArticuloDetalle } from "@/features/inventario/queries";
 import { DocumentDownloadButton } from "@/features/storage/components/document-download-button";
 import { DocumentUpload } from "@/features/storage/components/document-upload";
 import { getDocumentosEntidad } from "@/features/storage/queries";
+import { EntidadTimeline } from "@/components/trazabilidad/timeline";
 import { requireProfile } from "@/lib/auth/guards";
 import { formatBusinessDate, formatDateTime } from "@/lib/dates";
 import { formatBytes } from "@/lib/format";
@@ -293,6 +294,8 @@ export default async function ArticuloPage({
           </CardContent>
         </Card>
       ) : null}
+      <EntidadTimeline entidadTipo="articulo" entidadId={articulo.id} />
+
     </div>
   );
 }

@@ -21,6 +21,7 @@ import {
 import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
 import { BotonRecibo } from "@/features/facturas/components/factura-forms";
 import { getAhorroDetalle } from "@/features/ahorros/queries";
+import { EntidadTimeline } from "@/components/trazabilidad/timeline";
 import { requireProfile } from "@/lib/auth/guards";
 import {
   ESTADO_AHORRO_LABELS,
@@ -419,6 +420,8 @@ export default async function AhorroPage({
       <p className="text-text-muted text-xs">
         Última actualización: {formatDateTime(plan.updated_at)}
       </p>
+      <EntidadTimeline entidadTipo="ahorro" entidadId={plan.id} />
+
     </div>
   );
 }

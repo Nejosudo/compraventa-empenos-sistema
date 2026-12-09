@@ -18,6 +18,7 @@ import {
 import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
 import { BotonRecibo } from "@/features/facturas/components/factura-forms";
 import { getFinanciamientoDetalle } from "@/features/financiamientos/queries";
+import { EntidadTimeline } from "@/components/trazabilidad/timeline";
 import { requireProfile } from "@/lib/auth/guards";
 import {
   ESTADO_CUOTA_LABELS,
@@ -459,6 +460,8 @@ export default async function FinanciamientoPage({
           </CardContent>
         </Card>
       ) : null}
+      <EntidadTimeline entidadTipo="financiamiento" entidadId={financiamiento.id} />
+
     </div>
   );
 }

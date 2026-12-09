@@ -7,7 +7,7 @@ Supabase.
 
 ## Estado
 
-**Fase actual:** F5 cerrada y F6 en curso (spec 014 cerrado). Siguiente: specs 015–017 (trazabilidad, alertas, import/export total y búsqueda global).
+**Fase actual:** F5 cerrada y F6 en curso (specs 014 y 015 cerrados). Siguiente: specs 016–017 (alertas/notificaciones, import/export total y búsqueda global).
 
 Ya está listo:
 
@@ -67,12 +67,17 @@ Ya está listo:
   variación mensual, cartera y mora; panel global del superadministrador;
   reportes de operación, cartera e inventario; exportación CSV/PDF con hash,
   storage privado, enlace firmado, historial e idempotencia auditada.
+- **Trazabilidad y control (spec 015):** timeline por entidad sobre la
+  auditoría, corrección auditada de fechas de ventas, compras, gastos y nómina
+  con previsualización de impacto, y escaneo manual de inconsistencias con
+  resolución justificada.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 118 tests unitarios y 6 E2E de humo con Playwright.
+- 129 tests unitarios y 6 E2E de humo con Playwright.
 
 **F1, F2, F3, F4 y F5 cerradas** (UAT de empeños, financiamiento, ahorro,
 contratos, facturas, recibos y devoluciones de ventas entregadas). **F6 en
-curso:** spec 014 cerrado; siguen trazabilidad, alertas e import/export total.
+curso:** specs 014 y 015 cerrados; siguen alertas/notificaciones e
+importación/exportación total con búsqueda global.
 Las plantillas de compra, ahorro y actas quedan diferidas por decisión D-021.
 Cuando el proyecto supere ~70 %, se hará una revisión de pulido
 visual/frontend usando `find-skills` para encontrar skills de diseño

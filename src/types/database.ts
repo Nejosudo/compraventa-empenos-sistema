@@ -217,6 +217,83 @@ export type Database = {
           },
         ];
       };
+      alertas: {
+        Row: {
+          created_at: string;
+          datos: NonNullable<Json>;
+          entidad_id: string;
+          entidad_tipo: string;
+          estado: string;
+          id: string;
+          justificacion: string | null;
+          local_id: string;
+          mensaje: string;
+          resuelta_en: string | null;
+          resuelto_por: string | null;
+          revisada_en: string | null;
+          revisada_por: string | null;
+          severidad: string;
+          tipo: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          datos?: NonNullable<Json>;
+          entidad_id: string;
+          entidad_tipo: string;
+          estado?: string;
+          id?: string;
+          justificacion?: string | null;
+          local_id: string;
+          mensaje: string;
+          resuelta_en?: string | null;
+          resuelto_por?: string | null;
+          revisada_en?: string | null;
+          revisada_por?: string | null;
+          severidad?: string;
+          tipo: string;
+        };
+        Update: {
+          created_at?: string;
+          datos?: NonNullable<Json>;
+          entidad_id?: string;
+          entidad_tipo?: string;
+          estado?: string;
+          id?: string;
+          justificacion?: string | null;
+          local_id?: string;
+          mensaje?: string;
+          resuelta_en?: string | null;
+          resuelto_por?: string | null;
+          revisada_en?: string | null;
+          revisada_por?: string | null;
+          severidad?: string;
+          tipo?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "alertas_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "alertas_resuelto_por_fkey";
+            columns: ["resuelto_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "alertas_revisada_por_fkey";
+            columns: ["revisada_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       articulo_bloqueos: {
         Row: {
           articulo_id: string;
@@ -6928,6 +7005,22 @@ export type Database = {
         Args: { p_plan_id: string };
         Returns: undefined;
       };
+      fn_detectar_inconsistencias: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      fn_editar_fecha_negocio: {
+        Args: {
+          p_confirmar: boolean;
+          p_entidad_id: string;
+          p_entidad_tipo: string;
+          p_fecha_actual: string;
+          p_idempotency_key?: string;
+          p_motivo: string;
+          p_nueva_fecha: string;
+        };
+        Returns: Json;
+      };
       fn_estado_cuota_financiamiento: {
         Args: {
           p_capital: number;
@@ -7034,6 +7127,14 @@ export type Database = {
       fn_preparar_factura: { Args: { p_factura_id: string }; Returns: Json };
       fn_preparar_recibo: {
         Args: { p_origen_id: string; p_origen_tipo: string };
+        Returns: Json;
+      };
+      fn_preview_edicion_fecha: {
+        Args: {
+          p_entidad_id: string;
+          p_entidad_tipo: string;
+          p_nueva_fecha: string;
+        };
         Returns: Json;
       };
       fn_publicar_plantilla_contrato: {
@@ -7364,6 +7465,14 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_resolver_alerta: {
+        Args: {
+          p_alerta_id: string;
+          p_estado: string;
+          p_justificacion?: string;
+        };
+        Returns: Json;
+      };
       fn_resolver_diferencia: {
         Args: {
           p_accion: string;
@@ -7482,6 +7591,10 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      rpc_inconsistencias: {
+        Args: { p_estado?: string; p_local_id?: string; p_severidad?: string };
+        Returns: Json;
+      };
       rpc_reporte_cartera: {
         Args: { p_desde: string; p_hasta: string };
         Returns: Json;
@@ -7492,6 +7605,15 @@ export type Database = {
       };
       rpc_reporte_periodo: {
         Args: { p_desde: string; p_hasta: string };
+        Returns: Json;
+      };
+      rpc_timeline: {
+        Args: {
+          p_desde?: string;
+          p_entidad_id: string;
+          p_entidad_tipo: string;
+          p_hasta?: string;
+        };
         Returns: Json;
       };
     };

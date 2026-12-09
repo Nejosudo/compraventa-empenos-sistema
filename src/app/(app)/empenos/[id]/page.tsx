@@ -22,6 +22,7 @@ import {
 import { ContratoOficialCard } from "@/features/contratos/components/contrato-oficial-card";
 import { BotonRecibo } from "@/features/facturas/components/factura-forms";
 import { getEmpenoDetalle } from "@/features/empenos/queries";
+import { EntidadTimeline } from "@/components/trazabilidad/timeline";
 import { requireProfile } from "@/lib/auth/guards";
 import { formatBusinessDate, formatDateTime, todayBusinessDate } from "@/lib/dates";
 import { formatCOP } from "@/lib/money";
@@ -432,6 +433,8 @@ export default async function EmpenoPage({
           </CardContent>
         </Card>
       ) : null}
+      <EntidadTimeline entidadTipo="empeno" entidadId={empeno.id} />
+
     </div>
   );
 }
