@@ -138,6 +138,12 @@ export default async function TrazabilidadPage({
             >
               Resueltas
             </Chip>
+            <Chip
+              href={filtroHref(vista, "descartada", severidad)}
+              activo={estado === "descartada"}
+            >
+              Descartadas
+            </Chip>
             <span className="text-text-muted ml-2 text-xs">Severidad:</span>
             <Chip
               href={filtroHref(vista, estado, undefined)}
@@ -162,6 +168,12 @@ export default async function TrazabilidadPage({
               activo={severidad === "media"}
             >
               Medias
+            </Chip>
+            <Chip
+              href={filtroHref(vista, estado, "baja")}
+              activo={severidad === "baja"}
+            >
+              Bajas
             </Chip>
           </div>
 
