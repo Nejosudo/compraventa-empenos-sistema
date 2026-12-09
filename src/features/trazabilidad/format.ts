@@ -33,6 +33,7 @@ export const ETIQUETAS_TABLA: Record<string, string> = {
   reservas: "Reserva",
   saldos_favor: "Saldo a favor",
   contratos_generados: "Contrato",
+  documentos: "Documento",
   movimientos_inventario: "Movimiento de inventario",
   empenos: "Empeño",
   empeno_pagos: "Pago de empeño",
