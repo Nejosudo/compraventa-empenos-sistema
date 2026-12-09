@@ -1,4 +1,5 @@
 import {
+  ArrowDownUp,
   Banknote,
   BarChart3,
   Bell,
@@ -157,6 +158,12 @@ export const navigation: NavGroup[] = [
         label: "Trazabilidad",
         icon: History,
         roles: ["administrador", "colaborador"],
+      },
+      {
+        href: "/importar-exportar",
+        label: "Importar/Exportar",
+        icon: ArrowDownUp,
+        roles: ["superadmin", "administrador"],
       },
       {
         href: "/nomina",

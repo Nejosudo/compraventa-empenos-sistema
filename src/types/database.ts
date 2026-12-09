@@ -3170,7 +3170,7 @@ export type Database = {
           hash_sha256: string | null;
           id: string;
           idempotency_key: string | null;
-          local_id: string;
+          local_id: string | null;
           modulo: string;
           nombre: string;
           storage_path: string | null;
@@ -3187,7 +3187,7 @@ export type Database = {
           hash_sha256?: string | null;
           id?: string;
           idempotency_key?: string | null;
-          local_id: string;
+          local_id?: string | null;
           modulo: string;
           nombre: string;
           storage_path?: string | null;
@@ -3203,7 +3203,7 @@ export type Database = {
           hash_sha256?: string | null;
           id?: string;
           idempotency_key?: string | null;
-          local_id?: string;
+          local_id?: string | null;
           modulo?: string;
           nombre?: string;
           storage_path?: string | null;
@@ -4192,6 +4192,128 @@ export type Database = {
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      importacion_filas: {
+        Row: {
+          created_at: string;
+          datos: NonNullable<Json>;
+          entidad_id: string | null;
+          errores: NonNullable<Json>;
+          estado: string;
+          id: string;
+          importacion_id: string;
+          local_id: string;
+          numero_fila: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          datos?: NonNullable<Json>;
+          entidad_id?: string | null;
+          errores?: NonNullable<Json>;
+          estado?: string;
+          id?: string;
+          importacion_id: string;
+          local_id: string;
+          numero_fila: number;
+        };
+        Update: {
+          created_at?: string;
+          datos?: NonNullable<Json>;
+          entidad_id?: string | null;
+          errores?: NonNullable<Json>;
+          estado?: string;
+          id?: string;
+          importacion_id?: string;
+          local_id?: string;
+          numero_fila?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "importacion_filas_importacion_id_fkey";
+            columns: ["importacion_id"];
+            isOneToOne: false;
+            referencedRelation: "importaciones";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "importacion_filas_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      importaciones: {
+        Row: {
+          aplicado_en: string | null;
+          archivo_hash: string;
+          archivo_nombre: string;
+          archivo_path: string | null;
+          creado_por: string | null;
+          created_at: string;
+          estado: string;
+          filas_error: number;
+          filas_validas: number;
+          id: string;
+          local_id: string;
+          mapeo: NonNullable<Json>;
+          modulo: string;
+          resumen: NonNullable<Json>;
+          total_filas: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          aplicado_en?: string | null;
+          archivo_hash: string;
+          archivo_nombre: string;
+          archivo_path?: string | null;
+          creado_por?: string | null;
+          created_at?: string;
+          estado?: string;
+          filas_error?: number;
+          filas_validas?: number;
+          id?: string;
+          local_id: string;
+          mapeo?: NonNullable<Json>;
+          modulo: string;
+          resumen?: NonNullable<Json>;
+          total_filas?: number;
+        };
+        Update: {
+          aplicado_en?: string | null;
+          archivo_hash?: string;
+          archivo_nombre?: string;
+          archivo_path?: string | null;
+          creado_por?: string | null;
+          created_at?: string;
+          estado?: string;
+          filas_error?: number;
+          filas_validas?: number;
+          id?: string;
+          local_id?: string;
+          mapeo?: NonNullable<Json>;
+          modulo?: string;
+          resumen?: NonNullable<Json>;
+          total_filas?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "importaciones_creado_por_fkey";
+            columns: ["creado_por"];
+            isOneToOne: false;
+            referencedRelation: "perfiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "importaciones_local_id_fkey";
+            columns: ["local_id"];
+            isOneToOne: false;
+            referencedRelation: "locales";
             referencedColumns: ["id"];
           },
         ];
@@ -6867,6 +6989,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      fn_aplicar_importacion: {
+        Args: { p_importacion_id: string };
+        Returns: Json;
+      };
       fn_archivar_notificacion: {
         Args: { p_archivada: boolean; p_notificacion_id: string };
         Returns: Json;
@@ -6890,6 +7016,7 @@ export type Database = {
         };
         Returns: string;
       };
+      fn_buscar_global: { Args: { p_q: string }; Returns: Json };
       fn_calcular_liquidacion_financiamiento: {
         Args: {
           p_condonar_penalidad?: boolean;
@@ -7054,6 +7181,16 @@ export type Database = {
       fn_crear_configuracion_inicial: {
         Args: { p_local_id: string };
         Returns: undefined;
+      };
+      fn_crear_importacion: {
+        Args: {
+          p_archivo_hash: string;
+          p_archivo_nombre: string;
+          p_archivo_path: string;
+          p_filas: Json;
+          p_modulo: string;
+        };
+        Returns: Json;
       };
       fn_crear_local: {
         Args: {
@@ -7223,6 +7360,10 @@ export type Database = {
         };
         Returns: Database["public"]["Enums"]["estado_cuota"];
       };
+      fn_exportar_modulo: {
+        Args: { p_desde?: string; p_hasta?: string; p_modulo: string };
+        Returns: Json;
+      };
       fn_extender_reserva: {
         Args: { p_motivo: string; p_nueva_fecha: string; p_reserva_id: string };
         Returns: undefined;
@@ -7280,6 +7421,17 @@ export type Database = {
       fn_marcar_todas_leidas: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
+      };
+      fn_notificar_proceso: {
+        Args: {
+          p_clave: string;
+          p_entidad_id?: string;
+          p_entidad_tipo?: string;
+          p_mensaje: string;
+          p_tipo: string;
+          p_titulo: string;
+        };
+        Returns: string;
       };
       fn_pagar_liquidacion_financiamiento: {
         Args: {
@@ -7737,6 +7889,10 @@ export type Database = {
         Args: { p_snapshot: Json; p_tipo: string };
         Returns: string[];
       };
+      fn_validar_importacion: {
+        Args: { p_importacion_id: string };
+        Returns: Json;
+      };
       fn_validar_plantilla_contrato: {
         Args: { p_contenido: string; p_tipo: string };
         Returns: Json;
@@ -7796,6 +7952,10 @@ export type Database = {
       rpc_contrato_detalle: { Args: { p_contrato_id: string }; Returns: Json };
       rpc_dashboard_local: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_dashboard_superadmin: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      rpc_historial_import_export: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };

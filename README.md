@@ -7,7 +7,7 @@ Supabase.
 
 ## Estado
 
-**Fase actual:** F5 cerrada y F6 en curso (specs 014, 015 y 016 cerrados). Siguiente: spec 017 (import/export total y búsqueda global).
+**Fase actual:** F5 cerrada y F6 en curso (specs 014, 015, 016 y 017 implementados; falta UAT del ZIP total con superadministrador).
 
 Ya está listo:
 
@@ -74,13 +74,16 @@ Ya está listo:
 - **Notificaciones internas (spec 016):** campana con contador, bandeja con
   filtros, lectura y archivo, preferencias por usuario y recordatorios manuales
   de empeños, cuotas y traspasos. Sin canales externos.
+- **Búsqueda e importación/exportación (spec 017):** buscador global con
+  índices trigram, importación CSV de clientes y artículos con inventario
+  inicial, exportación por módulo y respaldo ZIP total con manifiesto y hashes.
 - Roles y permisos en servidor; admin/superadmin requieren `aal2`.
-- 137 tests unitarios y 6 E2E de humo con Playwright.
+- 145 tests unitarios y 6 E2E de humo con Playwright.
 
 **F1, F2, F3, F4 y F5 cerradas** (UAT de empeños, financiamiento, ahorro,
-contratos, facturas, recibos y devoluciones de ventas entregadas). **F6 en
-curso:** specs 014, 015 y 016 cerrados; sigue importación/exportación total con
-búsqueda global (017).
+contratos, facturas, recibos y devoluciones de ventas entregadas). **F6
+implementado:** specs 014–017; queda la UAT del respaldo ZIP total con un
+superadministrador y la migración histórica de operaciones (F7).
 Las plantillas de compra, ahorro y actas quedan diferidas por decisión D-021.
 Cuando el proyecto supere ~70 %, se hará una revisión de pulido
 visual/frontend usando `find-skills` para encontrar skills de diseño
